@@ -81,7 +81,6 @@
       flex-direction: column;
       gap: 6px;
       overflow: visible;
-      zoom: 0.9;
     }
 
     @media (max-width: 768px) {
@@ -238,7 +237,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      transform: translate(-50%, 0) scale(0.86);
+      transform: translate(-50%, -100%) scale(0.86);
       opacity: 0;
       animation: bubbleFloatUp 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -284,22 +283,44 @@
     @keyframes bubbleFloatUp {
       0% {
         opacity: 0;
-        transform: translate(-50%, 6px) scale(0.84);
+        transform: translate(-50%, -100%) translateY(4px) scale(0.84);
       }
       14% {
         opacity: 1;
-        transform: translate(-50%, -10px) scale(1.03);
+        transform: translate(-50%, -100%) translateY(-6px) scale(1.03);
       }
       24% {
-        transform: translate(-50%, -13px) scale(1);
+        transform: translate(-50%, -100%) translateY(-8px) scale(1);
       }
       80% {
         opacity: 1;
-        transform: translate(-50%, -26px) scale(1);
+        transform: translate(-50%, -100%) translateY(-16px) scale(1);
       }
       100% {
         opacity: 0;
-        transform: translate(-50%, -38px) scale(0.95);
+        transform: translate(-50%, -100%) translateY(-24px) scale(0.95);
+      }
+    }
+
+    @keyframes bubbleCelebrateUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -100%) translateY(4px) scale(0.82);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(-50%, -100%) translateY(-8px) scale(1.06);
+      }
+      22% {
+        transform: translate(-50%, -100%) translateY(-10px) scale(1);
+      }
+      84% {
+        opacity: 1;
+        transform: translate(-50%, -100%) translateY(-18px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -100%) translateY(-28px) scale(0.96);
       }
     }
 
@@ -391,6 +412,200 @@
     .action-btn.primary-add:hover {
       background: linear-gradient(135deg, rgba(124, 58, 237, 0.38), rgba(59, 130, 246, 0.32));
       box-shadow: 0 0 18px rgba(139, 92, 246, 0.25);
+    }
+
+    .action-btn.filter-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(139, 92, 246, 0.2));
+      border-color: rgba(251, 191, 36, 0.52);
+      color: #fde68a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Compact Focus & Quick Telemetry Strip Above Card */
+    .focus-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(18, 17, 30, 0.82);
+      border: 1px solid rgba(167, 139, 250, 0.14);
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .focus-metrics {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .focus-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .focus-chip strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .focus-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(24, 22, 40, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mini-pill-btn:hover {
+      border-color: rgba(196, 181, 253, 0.48);
+      color: #ffffff;
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    .mini-pill-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .chapter-star-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 4px;
+      margin-right: 0;
+      flex-shrink: 0;
+      opacity: 0.78;
+      transition: opacity 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    tr.chapter-tr:hover .chapter-star-btn,
+    .chapter-star-btn.starred,
+    .chapter-star-btn:focus-visible {
+      opacity: 1;
+    }
+
+    .chapter-star-btn:hover {
+      color: #fb923c;
+      background: transparent;
+    }
+
+    .chapter-star-btn.starred {
+      color: #fb923c;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .chapter-star-btn.star-animating {
+      position: relative;
+      overflow: visible !important;
+      animation: starButtonPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .chapter-star-btn.star-animating svg {
+      animation: starClickPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    .chapter-star-btn.star-animating::after {
+      content: "✦";
+      position: absolute;
+      top: -7px;
+      right: -5px;
+      font-size: 10px;
+      line-height: 1;
+      color: #fb923c;
+      text-shadow: 0 0 8px rgba(251, 146, 60, 0.85);
+      pointer-events: none;
+      animation: starMiniBurst 0.52s ease-out forwards;
+    }
+
+    @keyframes starButtonPulse {
+      0% {
+        transform: scale(0.85);
+      }
+      50% {
+        transform: scale(1.22);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes starMiniBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.65) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(5px, -7px) scale(1.3) rotate(75deg);
+      }
+    }
+
+    @keyframes starClickPop {
+      0% {
+        transform: scale(0.72) rotate(-22deg);
+      }
+      52% {
+        transform: scale(1.38) rotate(18deg);
+        filter: drop-shadow(0 0 9px rgba(251, 146, 60, 0.85));
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .chapter-star-btn svg {
+      width: 12.5px;
+      height: 12.5px;
+      display: block;
+      transition: transform 0.16s ease, fill 0.16s ease;
+    }
+
+    .chapter-star-btn:hover svg {
+      transform: scale(1.14);
+    }
+
+    .chapter-left-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+      overflow: visible;
     }
 
     /* Framed Spreadsheet Card with Clean 4-Corner Rounding */
@@ -637,7 +852,7 @@
       position: relative;
       z-index: 11;
       height: 24px;
-      padding: 0 26px 0 22px;
+      padding: 0 12px 0 8px;
       font-size: 11px;
       font-weight: 450;
       color: #e2e8f0;
@@ -649,8 +864,8 @@
 
     .chapter-label-inner {
       display: inline-block;
-      margin-left: 8px;
-      margin-right: 14px;
+      margin-left: 2px;
+      margin-right: 12px;
     }
 
     .chapter-link {
@@ -885,11 +1100,18 @@
     }
 
     .pyq-checkbox.checked {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: #34d399;
-      color: #ffffff;
+      background: #10b981 !important;
+      background-image: linear-gradient(135deg, #10b981, #059669) !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
       animation: checkPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pyq-checkbox.checked svg {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+      opacity: 1 !important;
     }
 
     @keyframes checkPop {
@@ -1359,6 +1581,11 @@
 
       <!-- 3. JSON Links & + Add Actions -->
       <div class="actions-group">
+        <button type="button" id="starredFilterBtn" class="action-btn" title="Show only starred revision chapters">
+          <span>★</span>
+          <span id="starredCountLabel">Starred (0)</span>
+        </button>
+
         <button type="button" id="openJsonModalBtn" class="action-btn" title="Manage or import/export Base Links JSON">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/>
@@ -1392,6 +1619,34 @@
         </div>
       </div>
     </header>
+
+    <!-- Compact Focus & Quick Telemetry Strip -->
+    <section id="focusStrip" class="focus-strip" aria-label="Subject Focus and Quick Actions">
+      <div class="focus-metrics">
+        <span class="focus-chip">
+          <span>Chapters Done:</span>
+          <strong id="focusChaptersDone">0 / 0</strong>
+        </span>
+        <span class="focus-chip">
+          <span>Blocks Cleared:</span>
+          <strong id="focusBlocksDone">0 / 0</strong>
+        </span>
+        <span class="focus-chip">
+          <span>Starred Priority:</span>
+          <strong id="focusStarredCount">0</strong>
+        </span>
+      </div>
+
+      <div class="focus-actions">
+        <button type="button" id="focusStarredStripBtn" class="mini-pill-btn" title="Toggle starred-only view">
+          <span>★</span>
+          <span>Only Starred</span>
+        </button>
+        <button type="button" id="focusClearFiltersBtn" class="mini-pill-btn" title="Show all chapters">
+          <span>All Chapters</span>
+        </button>
+      </div>
+    </section>
 
     <!-- Main Spreadsheet Table Card -->
     <section id="spreadsheetCard" class="spreadsheet-card" aria-label="JEE PYQ Spreadsheet">
@@ -2054,11 +2309,18 @@
       function createInitialState() {
         return {
           activeSubject: "physics",
+          starredOnly: false,
+          starredChapters: {},
           completed: {},
           customLinks: {},
           jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
           extraYears: [],
           customChapters: {
+            physics: {},
+            chemistry: {},
+            maths: {}
+          },
+          removedChapters: {
             physics: {},
             chemistry: {},
             maths: {}
@@ -2081,6 +2343,8 @@
           const base = createInitialState();
           return {
             activeSubject: SYLLABUS[parsed.activeSubject] ? parsed.activeSubject : "physics",
+            starredOnly: Boolean(parsed.starredOnly),
+            starredChapters: parsed.starredChapters && typeof parsed.starredChapters === "object" ? { ...parsed.starredChapters } : {},
             completed: parsed.completed && typeof parsed.completed === "object" ? { ...parsed.completed } : {},
             customLinks: parsed.customLinks && typeof parsed.customLinks === "object" ? { ...parsed.customLinks } : {},
             jsonOverrides: parsed.jsonOverrides && typeof parsed.jsonOverrides === "object" ? structuredClone(parsed.jsonOverrides) : base.jsonOverrides,
@@ -2101,31 +2365,13 @@
         }
       }
 
-      function createInitialState() {
-        return {
-          activeSubject: "physics",
-          completed: {},
-          customLinks: {},
-          jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
-          extraYears: [],
-          customChapters: {
-            physics: {},
-            chemistry: {},
-            maths: {}
-          },
-          removedChapters: {
-            physics: {},
-            chemistry: {},
-            maths: {}
-          }
-        };
-      }
-
       function saveState(reason = "") {
         try {
           memoryFallbackState = structuredClone(state);
           const serialized = JSON.stringify({
             activeSubject: state.activeSubject,
+            starredOnly: state.starredOnly,
+            starredChapters: state.starredChapters,
             completed: state.completed,
             customLinks: state.customLinks,
             jsonOverrides: state.jsonOverrides,
@@ -2146,6 +2392,44 @@
             showToast("Storage limit reached — kept in active memory.");
           }
         }
+      }
+
+      function starKey(subject, chapter) {
+        return `${subject}::${chapter}`;
+      }
+
+      function isChapterStarred(subject, chapter) {
+        return Boolean(state.starredChapters && state.starredChapters[starKey(subject, chapter)]);
+      }
+
+      function toggleChapterStar(subject, chapter, triggerEl = null) {
+        const key = starKey(subject, chapter);
+        const nextStarred = !state.starredChapters[key];
+        if (nextStarred) {
+          state.starredChapters[key] = true;
+          showToast(`★ Starred "${chapter}" for revision`);
+        } else {
+          delete state.starredChapters[key];
+          showToast(`Removed star from "${chapter}"`);
+        }
+        saveState("silent");
+        renderGrid();
+
+        requestAnimationFrame(() => {
+          const targetBtn = Array.from(pyqTbody.querySelectorAll("tr.chapter-tr"))
+            .find((row) => row.dataset.chapter === chapter)
+            ?.querySelector(".chapter-star-btn") || triggerEl;
+
+          if (targetBtn) {
+            targetBtn.classList.remove("star-animating");
+            void targetBtn.offsetWidth;
+            targetBtn.classList.add("star-animating");
+            if (nextStarred) {
+              playDopamineChime("step");
+            }
+            setTimeout(() => targetBtn.classList.remove("star-animating"), 540);
+          }
+        });
       }
 
       function cellKey(subject, chapter, year) {
@@ -2379,7 +2663,7 @@
       const STEP_QUOTES = [
         { icon: "⚡", text: "You're getting closer — don't stop now!" },
         { icon: "🔥", text: "+4 marks locked in! Keep that momentum!" },
-        { icon: "🚀", text: "One step closer to your dream IIT/NIT seat!" },
+        { icon: "🚀", text: "One step closer to DTU CSE!" },
         { icon: "💎", text: "Consistency beats intensity — stay locked in!" },
         { icon: "🎯", text: "Sharp focus! Every PYQ puts you ahead of thousands!" },
         { icon: "✨", text: "Unstoppable pace! Keep stacking wins!" }
@@ -2408,7 +2692,7 @@
 
         const rect = targetEl.getBoundingClientRect();
         const cx = Math.min(Math.max(rect.left + rect.width / 2, 165), window.innerWidth - 165);
-        const cy = Math.max(rect.top - 10, 56);
+        const cy = Math.max(rect.top - 10, 74);
 
         let pool = STEP_QUOTES;
         if (tier === "block") pool = BLOCK_QUOTES;
@@ -2508,9 +2792,20 @@
 
         let totalCount = 0;
         let doneCount = 0;
+        let totalChapters = 0;
+        let completedChapters = 0;
+        let completedBlocks = 0;
+        let subjectStarredCount = 0;
 
         blocks.forEach((blk) => {
           blk.chapters.forEach((chap) => {
+            totalChapters += 1;
+            if (isChapterStarred(subject, chap)) {
+              subjectStarredCount += 1;
+            }
+            if (isChapterCompleted(subject, chap, cols)) {
+              completedChapters += 1;
+            }
             if (isMilestoneSubject) {
               totalCount += 1;
               if (state.completed[cellKey(subject, chap, finalMilestoneCol)]) {
@@ -2538,6 +2833,9 @@
           });
 
           const blockCompleted = isBlockCompleted(subject, blk, cols);
+          if (blockCompleted) {
+            completedBlocks += 1;
+          }
           const blockCellEl = Array.from(pyqTbody.querySelectorAll("td.block-td")).find(
             (td) => td.dataset.blockName === blk.name
           );
@@ -2550,6 +2848,20 @@
         if (progressCounts) progressCounts.textContent = `${doneCount} / ${totalCount}`;
         if (progressFill) progressFill.style.width = `${pct}%`;
         if (progressPercent) progressPercent.textContent = `${pct}%`;
+
+        const starredCountLabel = document.getElementById("starredCountLabel");
+        const starredFilterBtn = document.getElementById("starredFilterBtn");
+        const focusStarredStripBtn = document.getElementById("focusStarredStripBtn");
+        const focusChaptersDone = document.getElementById("focusChaptersDone");
+        const focusBlocksDone = document.getElementById("focusBlocksDone");
+        const focusStarredCount = document.getElementById("focusStarredCount");
+
+        if (starredCountLabel) starredCountLabel.textContent = `Starred (${subjectStarredCount})`;
+        if (starredFilterBtn) starredFilterBtn.classList.toggle("filter-active", Boolean(state.starredOnly));
+        if (focusStarredStripBtn) focusStarredStripBtn.classList.toggle("active", Boolean(state.starredOnly));
+        if (focusChaptersDone) focusChaptersDone.textContent = `${completedChapters} / ${totalChapters}`;
+        if (focusBlocksDone) focusBlocksDone.textContent = `${completedBlocks} / ${blocks.length}`;
+        if (focusStarredCount) focusStarredCount.textContent = String(subjectStarredCount);
       }
 
       function updateOtherResourcesBar(subject) {
@@ -2617,6 +2929,14 @@
         }
         const blocks = getSubjectBlocks(subject);
         const years = getColumnsForSubject(subject);
+        const visibleBlocks = state.starredOnly
+          ? blocks
+              .map((blk) => ({
+                ...blk,
+                chapters: blk.chapters.filter((chap) => isChapterStarred(subject, chap))
+              }))
+              .filter((blk) => blk.chapters.length > 0)
+          : blocks;
 
         // Render Table Header
         pyqThead.innerHTML = "";
@@ -2689,9 +3009,24 @@
         pyqTbody.innerHTML = "";
         let globalRowIndex = 0;
 
-        blocks.forEach((blk, blkIdx) => {
+        if (visibleBlocks.length === 0) {
+          const emptyTr = document.createElement("tr");
+          const emptyTd = document.createElement("td");
+          emptyTd.colSpan = (isMilestoneSubject ? 3 : 2) + Math.max(years.length, 1);
+          emptyTd.style.padding = "22px 14px";
+          emptyTd.style.textAlign = "center";
+          emptyTd.style.color = "#94a3b8";
+          emptyTd.style.fontSize = "12px";
+          emptyTd.textContent = `No starred chapters in ${SYLLABUS[subject].label} yet. Click ★ next to any chapter to pin it here.`;
+          emptyTr.appendChild(emptyTd);
+          pyqTbody.appendChild(emptyTr);
+          updateProgress();
+          return;
+        }
+
+        visibleBlocks.forEach((blk, blkIdx) => {
           const theme = BLOCK_THEMES[blk.theme] || BLOCK_THEMES.lavender;
-          const isLastBlock = blkIdx === blocks.length - 1;
+          const isLastBlock = blkIdx === visibleBlocks.length - 1;
           const chapterCount = blk.chapters.length;
 
           blk.chapters.forEach((chap, chapIdx) => {
@@ -2739,6 +3074,26 @@
             const chapContent = document.createElement("div");
             chapContent.className = "chapter-cell-content";
 
+            const chapLeft = document.createElement("div");
+            chapLeft.className = "chapter-left-group";
+
+            const isStarred = isChapterStarred(subject, chap);
+            const starBtn = document.createElement("button");
+            starBtn.type = "button";
+            starBtn.className = `chapter-star-btn${isStarred ? " starred" : ""}`;
+            starBtn.title = isStarred ? `Unstar ${chap}` : `Star ${chap} for revision`;
+            starBtn.setAttribute("aria-label", `${isStarred ? "Unstar" : "Star"} ${chap}`);
+            starBtn.setAttribute("aria-pressed", String(isStarred));
+            starBtn.innerHTML = `
+              <svg viewBox="0 0 24 24" fill="${isStarred ? "#fb923c" : "none"}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"></polygon>
+              </svg>
+            `;
+            starBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              toggleChapterStar(subject, chap, starBtn);
+            });
+
             const chapInner = document.createElement("span");
             chapInner.className = "chapter-label-inner";
             const chapterUrl = isMilestoneSubject
@@ -2758,6 +3113,9 @@
               chapInner.textContent = chap;
             }
 
+            chapLeft.appendChild(starBtn);
+            chapLeft.appendChild(chapInner);
+
             const deleteChapBtn = document.createElement("button");
             deleteChapBtn.type = "button";
             deleteChapBtn.className = "chapter-delete-btn";
@@ -2773,7 +3131,7 @@
               removeChapterFromBlock(subject, blk.name, chap);
             });
 
-            chapContent.appendChild(chapInner);
+            chapContent.appendChild(chapLeft);
             chapContent.appendChild(deleteChapBtn);
             chapTd.appendChild(chapContent);
             tr.appendChild(chapTd);
@@ -2988,6 +3346,30 @@
         });
 
         updateProgress();
+      }
+
+      function toggleStarredFilter() {
+        state.starredOnly = !state.starredOnly;
+        saveState("silent");
+        renderGrid();
+        showToast(state.starredOnly ? "Showing starred revision chapters" : "Showing all chapters");
+      }
+
+      const starredFilterBtnEl = document.getElementById("starredFilterBtn");
+      const focusStarredStripBtnEl = document.getElementById("focusStarredStripBtn");
+      const focusClearFiltersBtnEl = document.getElementById("focusClearFiltersBtn");
+
+      if (starredFilterBtnEl) starredFilterBtnEl.addEventListener("click", toggleStarredFilter);
+      if (focusStarredStripBtnEl) focusStarredStripBtnEl.addEventListener("click", toggleStarredFilter);
+      if (focusClearFiltersBtnEl) {
+        focusClearFiltersBtnEl.addEventListener("click", () => {
+          if (state.starredOnly) {
+            state.starredOnly = false;
+            saveState("silent");
+            renderGrid();
+          }
+          showToast("Showing all chapters");
+        });
       }
 
       // Subject Tab Switching
