@@ -2843,9 +2843,25 @@
         const isChem = subject === "chemistry";
         const isMaths = subject === "maths";
         const isMilestoneSubject = isChem || isMaths;
-        const finalMilestoneCol = isChem ? "Done" : "100%";
         const blocks = getSubjectBlocks(subject);
         const cols = getColumnsForSubject(subject);
+
+        const yearAllChaptersDone = {};
+        const yearAllBlocksDone = {};
+        cols.forEach((colName) => {
+          const allChaptersForCol = blocks.flatMap((blk) => blk.chapters);
+          yearAllChaptersDone[colName] =
+            allChaptersForCol.length > 0 &&
+            allChaptersForCol.every((chap) => Boolean(state.completed[cellKey(subject, chap, colName)]));
+
+          yearAllBlocksDone[colName] =
+            blocks.length > 0 &&
+            blocks.every(
+              (blk) =>
+                blk.chapters.length > 0 &&
+                blk.chapters.every((chap) => Boolean(state.completed[cellKey(subject, chap, colName)]))
+            );
+        });
 
         let totalCount = 0;
         let doneCount = 0;
@@ -2863,19 +2879,12 @@
             if (isChapterCompleted(subject, chap, cols)) {
               completedChapters += 1;
             }
-            if (isMilestoneSubject) {
+            cols.forEach((yr) => {
               totalCount += 1;
-              if (state.completed[cellKey(subject, chap, finalMilestoneCol)]) {
+              if (state.completed[cellKey(subject, chap, yr)]) {
                 doneCount += 1;
               }
-            } else {
-              cols.forEach((yr) => {
-                totalCount += 1;
-                if (state.completed[cellKey(subject, chap, yr)]) {
-                  doneCount += 1;
-                }
-              });
-            }
+            });
 
             const rowEl = Array.from(pyqTbody.querySelectorAll("tr.chapter-tr")).find(
               (r) => r.dataset.chapter === chap
@@ -2919,6 +2928,12 @@
         if (focusChaptersDone) focusChaptersDone.textContent = `${completedChapters} / ${totalChapters}`;
         if (focusBlocksDone) focusBlocksDone.textContent = `${completedBlocks} / ${blocks.length}`;
         if (focusStarredCount) focusStarredCount.textContent = String(subjectStarredCount);
+
+        pyqThead.querySelectorAll("th.year-th").forEach((yTh) => {
+          const yr = yTh.dataset.year;
+          const isColDone = Boolean(yr && (yearAllBlocksDone[yr] || yearAllChaptersDone[yr]));
+          yTh.classList.toggle("year-completed", isColDone);
+        });
       }
 
       function updateOtherResourcesBar(subject) {
@@ -3267,6 +3282,9 @@
                 const nextState = !state.completed[key];
                 const wasBlockDone = isBlockCompleted(subject, blk, years);
                 const wasChapDone = isChapterCompleted(subject, chap, years);
+                const wasColBlockDone =
+                  blk.chapters.length > 0 &&
+                  blk.chapters.every((c) => Boolean(state.completed[cellKey(subject, c, yr)]));
 
                 if (nextState) {
                   state.completed[key] = true;
@@ -3286,12 +3304,15 @@
                   pulseProgressBar();
                   const nowBlockDone = isBlockCompleted(subject, blk, years);
                   const nowChapDone = isChapterCompleted(subject, chap, years);
+                  const nowColBlockDone =
+                    blk.chapters.length > 0 &&
+                    blk.chapters.every((c) => Boolean(state.completed[cellKey(subject, c, yr)]));
 
-                  if (!wasBlockDone && nowBlockDone) {
+                  if ((!wasBlockDone && nowBlockDone) || (!wasColBlockDone && nowColBlockDone)) {
                     spawnSparkles(checkBtn, 2.2);
                     playDopamineChime("block");
-                    triggerDopamineBubble(checkBtn, "block", `${blk.name}`);
-                    showToast(`🏆 ${blk.name} 100% Complete! Keep going!`);
+                    triggerDopamineBubble(checkBtn, "block", `${blk.name} · ${yr}`);
+                    showToast(`🏆 ${blk.name} (${yr}) Complete! Keep going!`);
                   } else if (!wasChapDone && nowChapDone) {
                     spawnSparkles(checkBtn, 1.5);
                     playDopamineChime("chapter");
