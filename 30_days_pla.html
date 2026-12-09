@@ -53,6 +53,34 @@
       color: var(--text-primary);
       overflow: visible;
       -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(161, 161, 170, 0.22) transparent;
+    }
+
+    /* Ultra-Thin Subtle Dark Greyish Pill Scrollbar */
+    ::-webkit-scrollbar {
+      width: 1.5px;
+      height: 1.5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 6px 0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(161, 161, 170, 0.22);
+      border-radius: 999px;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(161, 161, 170, 0.42);
+    }
+
+    ::-webkit-scrollbar-corner {
+      background: transparent;
     }
 
     /* Ambient Midnight + Muted Violet/Blue Radial Glow */
@@ -142,7 +170,7 @@
       background: transparent;
       border: none;
       cursor: pointer;
-      transition: color 0.2s ease, transform 0.18s ease;
+      transition: color 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
 
@@ -194,7 +222,7 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #8b5cf6 0%, #60a5fa 55%, #10b981 100%);
       box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
       overflow: hidden;
     }
@@ -324,28 +352,6 @@
       }
     }
 
-    @keyframes bubbleCelebrateUp {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, 8px) scale(0.82);
-      }
-      12% {
-        opacity: 1;
-        transform: translate(-50%, -12px) scale(1.06);
-      }
-      22% {
-        transform: translate(-50%, -15px) scale(1);
-      }
-      84% {
-        opacity: 1;
-        transform: translate(-50%, -30px) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -44px) scale(0.96);
-      }
-    }
-
     td.block-td.block-mastered {
       box-shadow: inset 0 0 22px rgba(16, 185, 129, 0.24);
     }
@@ -387,7 +393,7 @@
       background: rgba(20, 19, 34, 0.92);
       border: 1px solid rgba(167, 139, 250, 0.22);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.75);
       white-space: nowrap;
     }
@@ -479,7 +485,7 @@
       background: rgba(24, 22, 40, 0.9);
       border: 1px solid rgba(167, 139, 250, 0.2);
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mini-pill-btn:hover {
@@ -510,7 +516,7 @@
       margin-right: 0;
       flex-shrink: 0;
       opacity: 0.78;
-      transition: opacity 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     tr.chapter-tr:hover .chapter-star-btn,
@@ -593,7 +599,7 @@
       width: 12.5px;
       height: 12.5px;
       display: block;
-      transition: transform 0.16s ease, fill 0.16s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), fill 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .chapter-star-btn:hover svg {
@@ -621,12 +627,12 @@
       box-shadow:
         0 24px 64px -18px rgba(0, 0, 0, 0.85),
         0 0 0 1px rgba(255, 255, 255, 0.035) inset;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .spreadsheet-card.is-switching {
-      opacity: 0.35;
-      transform: translateY(3px);
+      opacity: 0.22;
+      transform: translateY(4px);
     }
 
     .table-viewport {
@@ -652,7 +658,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.065);
       padding: 0;
       vertical-align: middle;
-      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     table.pyq-grid th:last-child,
@@ -942,13 +948,13 @@
     }
 
     tr.chapter-tr {
-      animation: rowFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: rowFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes rowFadeIn {
       from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(3px);
       }
       to {
         opacity: 1;
@@ -991,6 +997,7 @@
     tr.chapter-tr:hover td.year-td.cell-done {
       background-color: rgba(16, 185, 129, 0.145) !important;
     }
+
     /* Cell Controls Container: Checkbox + Split Link/Change Pill */
     .cell-box {
       display: inline-flex;
@@ -1002,6 +1009,7 @@
       padding: 0 6px;
       position: relative;
     }
+
     /* Combined Split Link + Change Button */
     .link-split-btn {
       display: inline-flex;
@@ -1091,7 +1099,7 @@
       padding: 0;
       color: transparent;
       flex-shrink: 0;
-      transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pyq-checkbox:hover {
@@ -1197,81 +1205,6 @@
       }
     }
 
-    /* Chain-Link Open Button */
-    .link-open-btn {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #64748b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      transition: all 0.18s ease;
-      flex-shrink: 0;
-    }
-
-    .link-open-btn:hover {
-      color: #e9d5ff;
-      background: rgba(139, 92, 246, 0.2);
-      border-color: rgba(167, 139, 250, 0.35);
-      transform: scale(1.08);
-    }
-
-    .link-open-btn.has-link {
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.13);
-      border-color: rgba(96, 165, 250, 0.24);
-    }
-
-    .link-open-btn.has-link:hover {
-      color: #bfdbfe;
-      background: rgba(59, 130, 246, 0.25);
-      border-color: rgba(147, 197, 253, 0.45);
-      box-shadow: 0 0 8px rgba(96, 165, 250, 0.25);
-    }
-
-    .link-open-btn.custom-override {
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.16);
-      border-color: rgba(167, 139, 250, 0.32);
-    }
-
-    /* Dedicated Edit Pencil Button Beside Chain Link */
-    .link-edit-btn {
-      width: 17px;
-      height: 17px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #64748b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      opacity: 0.65;
-      transition: all 0.18s ease;
-      flex-shrink: 0;
-    }
-
-    tr.chapter-tr:hover .link-edit-btn,
-    .link-edit-btn:focus-visible {
-      opacity: 1;
-      color: #cbd5e1;
-    }
-
-    .link-edit-btn:hover {
-      opacity: 1 !important;
-      color: #f5d0fe;
-      background: rgba(192, 132, 252, 0.18);
-      border-color: rgba(216, 180, 254, 0.35);
-      transform: scale(1.08);
-    }
-
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -1284,7 +1217,7 @@
       justify-content: center;
       padding: 16px;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-backdrop.open {
@@ -1301,7 +1234,7 @@
       padding: 18px 20px;
       box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.9);
       transform: translateY(8px) scale(0.985);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-backdrop.open .modal-panel {
@@ -1337,6 +1270,117 @@
       line-height: 1.5;
     }
 
+    .popup-friendly-box {
+      border-radius: 12px;
+      background: rgba(13, 12, 23, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.18);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .popup-cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .popup-cat-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: rgba(24, 22, 40, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .popup-cat-pill.active {
+      color: #f8fafc;
+      background: rgba(139, 92, 246, 0.24);
+      border-color: rgba(196, 181, 253, 0.45);
+    }
+
+    .popup-add-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .popup-icon-input {
+      width: 54px !important;
+      text-align: center;
+      padding: 7px 6px !important;
+      font-size: 13px !important;
+    }
+
+    .popup-text-input {
+      flex: 1 1 200px;
+      min-width: 160px;
+    }
+
+    .popup-items-list {
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .popup-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(23, 21, 38, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.065);
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .popup-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .popup-item-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .popup-remove-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .popup-remove-btn:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #ffffff;
+    }
+
     /* Toast Notification */
     .toast-banner {
       position: fixed;
@@ -1354,7 +1398,7 @@
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .toast-banner.show {
@@ -1467,28 +1511,6 @@
       color: #94a3b8;
       font-weight: 500;
       letter-spacing: 0.02em;
-    }
-
-    .other-resource-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2.5px 9px;
-      border-radius: 6px;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(167, 139, 250, 0.34);
-      color: #ddd6fe;
-      font-size: 11px;
-      font-weight: 500;
-      text-decoration: none;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
-    }
-
-    .other-resource-chip:hover {
-      background: rgba(139, 92, 246, 0.26);
-      border-color: rgba(196, 181, 253, 0.65);
-      color: #ffffff;
-      transform: translateY(-0.5px);
     }
 
     .other-resource-pill {
@@ -1705,7 +1727,7 @@
       <div class="flex items-start justify-between gap-3 mb-3">
         <div>
           <h2 id="jsonModalTitle" class="text-sm font-semibold text-slate-100">Base Links JSON Configuration</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
+          <p id="jsonModalSubtitle" class="text-xs text-slate-400 mt-0.5">
             Paste, upload a <code class="text-purple-300">.json</code> file, copy, or download default &amp; custom link mappings.
           </p>
         </div>
@@ -1717,6 +1739,31 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 mb-2.5">
+        <button type="button" id="jsonTabLinksBtn" class="action-btn primary-add">JSON Links</button>
+        <button type="button" id="jsonTabPopupBtn" class="action-btn">JSON Pop-Up Text</button>
+        <button type="button" id="popupViewToggleBtn" class="action-btn hidden ml-auto">Show Raw JSON</button>
+      </div>
+
+      <div id="popupFriendlyEditor" class="popup-friendly-box hidden mb-2">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-[11px] text-slate-400">Pick when it shows, add a message, or click Delete on any item:</span>
+          <div class="popup-cat-pills" role="tablist" aria-label="Pop-up moment">
+            <button type="button" class="popup-cat-pill active" data-popup-cat="step">Every Check</button>
+            <button type="button" class="popup-cat-pill" data-popup-cat="chapter">Chapter Done</button>
+            <button type="button" class="popup-cat-pill" data-popup-cat="block">Block Cleared</button>
+          </div>
+        </div>
+
+        <div class="popup-add-row">
+          <input type="text" id="newPopupIconInput" class="field-input popup-icon-input" value="🔥" maxlength="4" aria-label="Pop-up icon or emoji" />
+          <input type="text" id="newPopupTextInput" class="field-input popup-text-input" placeholder="Type a pop-up message to add..." />
+          <button type="button" id="addPopupTextBtn" class="action-btn primary-add">+ Add</button>
+        </div>
+
+        <div id="popupItemsList" class="popup-items-list"></div>
+      </div>
+
+      <div id="jsonFileActionsRow" class="flex flex-wrap items-center gap-2 mb-2.5">
         <label class="action-btn cursor-pointer">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -2012,17 +2059,15 @@
         }
       };
 
-      // Default Base Links JSON Map (can be replaced/merged via JSON Links modal or CUSTOM_JSON_OVERRIDES)
+      // Default Base Links JSON Map
       const DEFAULT_BASE_LINKS = {
         physics: {},
         chemistry: {},
         maths: {}
       };
 
-      // Optional direct override hook for code editors
       const CUSTOM_JSON_OVERRIDES = {};
 
-      // Chapter-level playlist/resource links (keyed by subject -> chapter name)
       const CHAPTER_PLAYLIST_LINKS = {
         physics: {
           "Kinematics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePLItW_yyRSUfrzSqA5ezpqL",
@@ -2096,7 +2141,6 @@
         }
       };
 
-      // Populate clean default YouTube PYQ search URLs for every subject, chapter, and year
       (function seedDefaultLinks() {
         const PHYSICS_2019_CHAPTER_LINKS = {
           "Kinematics": "https://www.youtube.com/watch?v=CnakrR_poQM",
@@ -2314,6 +2358,7 @@
           completed: {},
           customLinks: {},
           jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
+          popupTextOverrides: null,
           extraYears: [],
           customChapters: {
             physics: {},
@@ -2329,7 +2374,7 @@
       }
 
       let state = loadState();
-      let activeEditContext = null; // { subject, chapter, year }
+      let activeEditContext = null;
       let addMode = "chapter";
 
       function loadState() {
@@ -2348,6 +2393,7 @@
             completed: parsed.completed && typeof parsed.completed === "object" ? { ...parsed.completed } : {},
             customLinks: parsed.customLinks && typeof parsed.customLinks === "object" ? { ...parsed.customLinks } : {},
             jsonOverrides: parsed.jsonOverrides && typeof parsed.jsonOverrides === "object" ? structuredClone(parsed.jsonOverrides) : base.jsonOverrides,
+            popupTextOverrides: parsed.popupTextOverrides && typeof parsed.popupTextOverrides === "object" ? structuredClone(parsed.popupTextOverrides) : null,
             extraYears: Array.isArray(parsed.extraYears) ? parsed.extraYears.map(String) : [],
             customChapters: {
               physics: (parsed.customChapters && parsed.customChapters.physics) ? structuredClone(parsed.customChapters.physics) : {},
@@ -2375,6 +2421,7 @@
             completed: state.completed,
             customLinks: state.customLinks,
             jsonOverrides: state.jsonOverrides,
+            popupTextOverrides: state.popupTextOverrides,
             extraYears: state.extraYears,
             customChapters: state.customChapters,
             removedChapters: state.removedChapters,
@@ -2563,14 +2610,12 @@
         }
       }
 
-      // Celebratory Multi-Particle Sparkle Burst Around Ticked Checkboxes
       function spawnSparkles(targetEl, intensity = 1) {
         if (!targetEl || typeof targetEl.getBoundingClientRect !== "function") return;
         const rect = targetEl.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
 
-        // Expanding ring
         const ring = document.createElement("span");
         ring.className = "sparkle-ring";
         ring.style.left = `${cx}px`;
@@ -2580,7 +2625,6 @@
 
         const palette = ["#34d399", "#a78bfa", "#60a5fa", "#fcd34d", "#f472b6"];
 
-        // Radial sparkle dots
         const dotCount = Math.round(10 * intensity);
         for (let i = 0; i < dotCount; i += 1) {
           const angle = (Math.PI * 2 * i) / dotCount + (Math.random() - 0.5) * 0.25;
@@ -2600,7 +2644,6 @@
           dot.addEventListener("animationend", () => dot.remove(), { once: true });
         }
 
-        // Rotating 4-point star sparkles
         const starCount = Math.round(4 * intensity);
         for (let s = 0; s < starCount; s += 1) {
           const angle = ((Math.PI * 2) / starCount) * s + Math.PI / 4;
@@ -2626,7 +2669,6 @@
         }
       }
 
-      // Soft Synthesized Dopamine Chime (Web Audio API - zero external files)
       let audioCtx = null;
       function playDopamineChime(tier = "step") {
         try {
@@ -2655,9 +2697,7 @@
             osc.start(now + idx * 0.055);
             osc.stop(now + idx * 0.055 + 0.26);
           });
-        } catch (_) {
-          // Ignore audio restrictions if user hasn't interacted
-        }
+        } catch (_) {}
       }
 
       const STEP_QUOTES = [
@@ -2681,6 +2721,22 @@
         { icon: "🏆", text: "MASTERED! Massive leap toward JEE Main!" }
       ];
 
+      function getActivePopupQuotes() {
+        const ov = state.popupTextOverrides;
+        if (!ov || typeof ov !== "object") {
+          return {
+            step: structuredClone(STEP_QUOTES),
+            chapter: structuredClone(CHAPTER_QUOTES),
+            block: structuredClone(BLOCK_QUOTES)
+          };
+        }
+        return {
+          step: Array.isArray(ov.step) && ov.step.length > 0 ? structuredClone(ov.step) : structuredClone(STEP_QUOTES),
+          chapter: Array.isArray(ov.chapter) && ov.chapter.length > 0 ? structuredClone(ov.chapter) : structuredClone(CHAPTER_QUOTES),
+          block: Array.isArray(ov.block) && ov.block.length > 0 ? structuredClone(ov.block) : structuredClone(BLOCK_QUOTES)
+        };
+      }
+
       let activeBubbleEl = null;
 
       function triggerDopamineBubble(targetEl, tier, contextLabel = "") {
@@ -2694,9 +2750,10 @@
         const cx = Math.min(Math.max(rect.left + rect.width / 2, 165), window.innerWidth - 165);
         const cy = Math.max(rect.top - 10, 74);
 
-        let pool = STEP_QUOTES;
-        if (tier === "block") pool = BLOCK_QUOTES;
-        else if (tier === "chapter") pool = CHAPTER_QUOTES;
+        const activeQuotes = getActivePopupQuotes();
+        let pool = activeQuotes.step;
+        if (tier === "block") pool = activeQuotes.block;
+        else if (tier === "chapter") pool = activeQuotes.chapter;
 
         const pick = pool[Math.floor(Math.random() * pool.length)];
         const prefix = tier === "block" && contextLabel ? `${contextLabel} ` : "";
@@ -2938,7 +2995,6 @@
               .filter((blk) => blk.chapters.length > 0)
           : blocks;
 
-        // Render Table Header
         pyqThead.innerHTML = "";
 
         const topRow = document.createElement("tr");
@@ -3005,7 +3061,6 @@
         pyqThead.appendChild(topRow);
         pyqThead.appendChild(yearRow);
 
-        // Render Table Body
         pyqTbody.innerHTML = "";
         let globalRowIndex = 0;
 
@@ -3039,7 +3094,6 @@
             tr.style.animationDelay = `${Math.min(globalRowIndex * 12, 260)}ms`;
             globalRowIndex += 1;
 
-            // Merged Block Cell on First Chapter of Each Block
             if (chapIdx === 0) {
               const blockTd = document.createElement("td");
               blockTd.className = "block-td";
@@ -3065,7 +3119,6 @@
               tr.appendChild(blockTd);
             }
 
-            // Chapter Name Cell + Small Delete Button
             const chapTd = document.createElement("td");
             chapTd.className = "chapter-td";
             chapTd.style.backgroundColor = theme.chapterBg;
@@ -3136,7 +3189,6 @@
             chapTd.appendChild(chapContent);
             tr.appendChild(chapTd);
 
-            // Dedicated Small Link Column Right After Chapter Name for Chemistry & Maths
             if (isMilestoneSubject) {
               const chemLinkTd = document.createElement("td");
               chemLinkTd.className = "chem-link-td";
@@ -3194,7 +3246,6 @@
               tr.appendChild(chemLinkTd);
             }
 
-            // Year / Milestone Intersection Cells
             years.forEach((yr, colIdx) => {
               const yearTd = document.createElement("td");
               yearTd.className = "year-td";
@@ -3212,7 +3263,6 @@
               const cellBox = document.createElement("div");
               cellBox.className = "cell-box";
 
-              // Helper to toggle completion state for this cell
               const toggleCellCompletion = () => {
                 const nextState = !state.completed[key];
                 const wasBlockDone = isBlockCompleted(subject, blk, years);
@@ -3257,7 +3307,6 @@
                 }
               };
 
-              // Completion Checkbox Button
               const checkBtn = document.createElement("button");
               checkBtn.type = "button";
               checkBtn.className = `pyq-checkbox${isDone ? " checked" : ""}`;
@@ -3278,7 +3327,6 @@
               cellBox.appendChild(checkBtn);
 
               if (!isMilestoneSubject) {
-                // Combined Split Link + Change Control (for Physics)
                 const linkInfo = getEffectiveLink(subject, chap, yr);
                 const splitWrap = document.createElement("div");
                 splitWrap.className = `link-split-btn has-link${linkInfo.isCustom ? " custom-override" : ""}`;
@@ -3391,8 +3439,10 @@
           spreadsheetCard.classList.add("is-switching");
           setTimeout(() => {
             renderGrid();
-            spreadsheetCard.classList.remove("is-switching");
-          }, 90);
+            requestAnimationFrame(() => {
+              spreadsheetCard.classList.remove("is-switching");
+            });
+          }, 120);
         });
       });
 
@@ -3462,11 +3512,235 @@
         showToast("Reset to default base link");
       });
 
-      // Base Links JSON Modal Controls
+      // Base Links JSON & Pop-Up Text Modal Controls
       const jsonLinksModal = document.getElementById("jsonLinksModal");
+      const jsonModalTitle = document.getElementById("jsonModalTitle");
+      const jsonModalSubtitle = document.getElementById("jsonModalSubtitle");
+      const jsonTabLinksBtn = document.getElementById("jsonTabLinksBtn");
+      const jsonTabPopupBtn = document.getElementById("jsonTabPopupBtn");
+      const popupViewToggleBtn = document.getElementById("popupViewToggleBtn");
+      const popupFriendlyEditor = document.getElementById("popupFriendlyEditor");
+      const jsonFileActionsRow = document.getElementById("jsonFileActionsRow");
+      const newPopupIconInput = document.getElementById("newPopupIconInput");
+      const newPopupTextInput = document.getElementById("newPopupTextInput");
+      const addPopupTextBtn = document.getElementById("addPopupTextBtn");
+      const popupItemsList = document.getElementById("popupItemsList");
+      const popupCatPills = Array.from(document.querySelectorAll(".popup-cat-pill"));
+      const applyJsonBtn = document.getElementById("applyJsonBtn");
       const jsonEditorTextarea = document.getElementById("jsonEditorTextarea");
       const jsonStatusMsg = document.getElementById("jsonStatusMsg");
       const jsonFileInput = document.getElementById("jsonFileInput");
+      let jsonModalMode = "links"; // "links" | "popup"
+      let popupEditorCategory = "step"; // "step" | "chapter" | "block"
+      let popupShowRawJson = false;
+      let draftPopupQuotes = null;
+
+      function buildPopupTextJsonPayload() {
+        return draftPopupQuotes ? structuredClone(draftPopupQuotes) : getActivePopupQuotes();
+      }
+
+      function syncPopupDraftFromTextarea() {
+        try {
+          const parsed = JSON.parse(jsonEditorTextarea.value);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+          const sanitizeBucket = (bucket, fallbackList) => {
+            if (!Array.isArray(bucket)) return structuredClone(fallbackList);
+            const cleaned = bucket
+              .map((item) => {
+                if (typeof item === "string") {
+                  const txt = item.trim();
+                  return txt ? { icon: "✨", text: txt } : null;
+                }
+                if (item && typeof item === "object") {
+                  const txt = String(item.text || "").trim();
+                  const ico = String(item.icon || "✨").trim() || "✨";
+                  return txt ? { icon: ico, text: txt } : null;
+                }
+                return null;
+              })
+              .filter(Boolean);
+            return cleaned.length > 0 ? cleaned : structuredClone(fallbackList);
+          };
+          draftPopupQuotes = {
+            step: sanitizeBucket(parsed.step, STEP_QUOTES),
+            chapter: sanitizeBucket(parsed.chapter, CHAPTER_QUOTES),
+            block: sanitizeBucket(parsed.block, BLOCK_QUOTES)
+          };
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function renderPopupFriendlyList() {
+        if (!popupItemsList) return;
+        if (!draftPopupQuotes) {
+          draftPopupQuotes = getActivePopupQuotes();
+        }
+        const list = draftPopupQuotes[popupEditorCategory] || [];
+        popupItemsList.innerHTML = "";
+
+        if (list.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "text-xs text-slate-400 py-2 text-center";
+          emptyEl.textContent = "No pop-up texts in this category yet. Add one above!";
+          popupItemsList.appendChild(emptyEl);
+          return;
+        }
+
+        list.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "popup-item-row";
+
+          const left = document.createElement("div");
+          left.className = "popup-item-left";
+
+          const iconEl = document.createElement("span");
+          iconEl.textContent = item.icon || "✨";
+
+          const textEl = document.createElement("span");
+          textEl.className = "popup-item-text";
+          textEl.textContent = item.text;
+
+          left.appendChild(iconEl);
+          left.appendChild(textEl);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "popup-remove-btn";
+          removeBtn.title = "Delete this pop-up text";
+          removeBtn.setAttribute("aria-label", `Delete ${item.text}`);
+          removeBtn.innerHTML = `
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+            <span>Delete</span>
+          `;
+          removeBtn.addEventListener("click", () => {
+            if (list.length <= 1) {
+              jsonStatusMsg.textContent = "Keep at least 1 message in this category.";
+              return;
+            }
+            list.splice(idx, 1);
+            jsonEditorTextarea.value = JSON.stringify(buildPopupTextJsonPayload(), null, 2);
+            jsonStatusMsg.textContent = "Deleted message. Click Save Pop-Up Text to keep it.";
+            renderPopupFriendlyList();
+          });
+
+          row.appendChild(left);
+          row.appendChild(removeBtn);
+          popupItemsList.appendChild(row);
+        });
+      }
+
+      function updatePopupEditorVisibility() {
+        const isPopup = jsonModalMode === "popup";
+        const showEasyUi = isPopup && !popupShowRawJson;
+
+        if (popupViewToggleBtn) {
+          popupViewToggleBtn.classList.toggle("hidden", !isPopup);
+          popupViewToggleBtn.textContent = popupShowRawJson ? "Back to Easy UI" : "Raw JSON";
+        }
+        if (popupFriendlyEditor) {
+          popupFriendlyEditor.classList.toggle("hidden", !showEasyUi);
+        }
+        if (jsonFileActionsRow) {
+          jsonFileActionsRow.classList.toggle("hidden", showEasyUi);
+        }
+        if (jsonEditorTextarea) {
+          jsonEditorTextarea.classList.toggle("hidden", showEasyUi);
+        }
+        if (showEasyUi) {
+          renderPopupFriendlyList();
+        }
+      }
+
+      popupCatPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          popupEditorCategory = pill.dataset.popupCat || "step";
+          popupCatPills.forEach((p) => p.classList.toggle("active", p === pill));
+          renderPopupFriendlyList();
+        });
+      });
+
+      if (popupViewToggleBtn) {
+        popupViewToggleBtn.addEventListener("click", () => {
+          if (popupShowRawJson) {
+            if (!syncPopupDraftFromTextarea()) {
+              jsonStatusMsg.textContent = "Fix JSON syntax first or click Load Defaults.";
+              return;
+            }
+            popupShowRawJson = false;
+          } else {
+            jsonEditorTextarea.value = JSON.stringify(buildPopupTextJsonPayload(), null, 2);
+            popupShowRawJson = true;
+          }
+          jsonStatusMsg.textContent = "";
+          updatePopupEditorVisibility();
+        });
+      }
+
+      if (addPopupTextBtn) {
+        addPopupTextBtn.addEventListener("click", () => {
+          const txt = (newPopupTextInput ? newPopupTextInput.value : "").trim();
+          const ico = ((newPopupIconInput ? newPopupIconInput.value : "") || "✨").trim();
+          if (!txt) {
+            jsonStatusMsg.textContent = "Please type a pop-up message first.";
+            if (newPopupTextInput) newPopupTextInput.focus();
+            return;
+          }
+          if (!draftPopupQuotes) {
+            draftPopupQuotes = getActivePopupQuotes();
+          }
+          draftPopupQuotes[popupEditorCategory] = draftPopupQuotes[popupEditorCategory] || [];
+          draftPopupQuotes[popupEditorCategory].push({ icon: ico, text: txt });
+          if (newPopupTextInput) newPopupTextInput.value = "";
+          jsonEditorTextarea.value = JSON.stringify(buildPopupTextJsonPayload(), null, 2);
+          jsonStatusMsg.textContent = "Added message. Click Save Pop-Up Text to keep it.";
+          renderPopupFriendlyList();
+        });
+      }
+
+      if (newPopupTextInput) {
+        newPopupTextInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (addPopupTextBtn) addPopupTextBtn.click();
+          }
+        });
+      }
+
+      function setJsonModalMode(mode) {
+        jsonModalMode = mode === "popup" ? "popup" : "links";
+        jsonStatusMsg.textContent = "";
+        if (jsonModalMode === "popup") {
+          draftPopupQuotes = getActivePopupQuotes();
+          popupShowRawJson = false;
+          jsonTabPopupBtn.classList.add("primary-add");
+          jsonTabLinksBtn.classList.remove("primary-add");
+          jsonModalTitle.textContent = "Check-Up Pop-Up Messages";
+          if (jsonModalSubtitle) {
+            jsonModalSubtitle.textContent = "Add or delete the pop-up messages that appear when you check boxes.";
+          }
+          applyJsonBtn.textContent = "Save Pop-Up Text";
+          jsonEditorTextarea.value = JSON.stringify(buildPopupTextJsonPayload(), null, 2);
+        } else {
+          draftPopupQuotes = null;
+          popupShowRawJson = false;
+          jsonTabLinksBtn.classList.add("primary-add");
+          jsonTabPopupBtn.classList.remove("primary-add");
+          jsonModalTitle.textContent = "Base Links JSON Configuration";
+          if (jsonModalSubtitle) {
+            jsonModalSubtitle.innerHTML = 'Paste, upload a <code class="text-purple-300">.json</code> file, copy, or download default &amp; custom link mappings.';
+          }
+          applyJsonBtn.textContent = "Apply JSON Links";
+          jsonEditorTextarea.value = JSON.stringify(buildExportJsonPayload(), null, 2);
+        }
+        updatePopupEditorVisibility();
+      }
+
+      jsonTabLinksBtn.addEventListener("click", () => setJsonModalMode("links"));
+      jsonTabPopupBtn.addEventListener("click", () => setJsonModalMode("popup"));
 
       function buildExportJsonPayload() {
         const payload = {
@@ -3522,8 +3796,7 @@
       }
 
       document.getElementById("openJsonModalBtn").addEventListener("click", () => {
-        jsonStatusMsg.textContent = "";
-        jsonEditorTextarea.value = JSON.stringify(buildExportJsonPayload(), null, 2);
+        setJsonModalMode("links");
         jsonLinksModal.classList.add("open");
       });
 
@@ -3538,6 +3811,16 @@
       });
 
       document.getElementById("loadDefaultsBtn").addEventListener("click", () => {
+        if (jsonModalMode === "popup") {
+          state.popupTextOverrides = null;
+          draftPopupQuotes = getActivePopupQuotes();
+          saveState();
+          jsonEditorTextarea.value = JSON.stringify(buildPopupTextJsonPayload(), null, 2);
+          renderPopupFriendlyList();
+          jsonStatusMsg.textContent = "Loaded default check-up pop-up texts.";
+          showToast("Restored default pop-up texts");
+          return;
+        }
         state.jsonOverrides = {};
         state.customLinks = {};
         saveState();
@@ -3550,22 +3833,25 @@
         jsonEditorTextarea.select();
         document.execCommand("copy");
         jsonStatusMsg.textContent = "Copied JSON to clipboard.";
-        showToast("Copied JSON links");
+        showToast(jsonModalMode === "popup" ? "Copied JSON pop-up text" : "Copied JSON links");
       });
 
       document.getElementById("downloadJsonBtn").addEventListener("click", () => {
-        const blob = new Blob([jsonEditorTextarea.value || JSON.stringify(buildExportJsonPayload(), null, 2)], {
+        const fallbackContent = jsonModalMode === "popup"
+          ? JSON.stringify(buildPopupTextJsonPayload(), null, 2)
+          : JSON.stringify(buildExportJsonPayload(), null, 2);
+        const blob = new Blob([jsonEditorTextarea.value || fallbackContent], {
           type: "application/json"
         });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "jee-pyq-base-links.json";
+        a.download = jsonModalMode === "popup" ? "jee-pyq-popup-text.json" : "jee-pyq-base-links.json";
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        jsonStatusMsg.textContent = "Downloaded jee-pyq-base-links.json";
+        jsonStatusMsg.textContent = `Downloaded ${a.download}`;
       });
 
       jsonFileInput.addEventListener("change", (e) => {
@@ -3574,7 +3860,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           jsonEditorTextarea.value = String(reader.result || "");
-          jsonStatusMsg.textContent = `Loaded "${file.name}". Click "Apply JSON Links" to save.`;
+          jsonStatusMsg.textContent = `Loaded "${file.name}". Click "${applyJsonBtn.textContent}" to save.`;
         };
         reader.readAsText(file);
         e.target.value = "";
@@ -3582,13 +3868,59 @@
 
       document.getElementById("applyJsonBtn").addEventListener("click", () => {
         try {
+          if (jsonModalMode === "popup" && !popupShowRawJson && draftPopupQuotes) {
+            const nextPopupOverrides = {
+              step: Array.isArray(draftPopupQuotes.step) && draftPopupQuotes.step.length > 0 ? structuredClone(draftPopupQuotes.step) : structuredClone(STEP_QUOTES),
+              chapter: Array.isArray(draftPopupQuotes.chapter) && draftPopupQuotes.chapter.length > 0 ? structuredClone(draftPopupQuotes.chapter) : structuredClone(CHAPTER_QUOTES),
+              block: Array.isArray(draftPopupQuotes.block) && draftPopupQuotes.block.length > 0 ? structuredClone(draftPopupQuotes.block) : structuredClone(BLOCK_QUOTES)
+            };
+            const totalItems = nextPopupOverrides.step.length + nextPopupOverrides.chapter.length + nextPopupOverrides.block.length;
+            state.popupTextOverrides = nextPopupOverrides;
+            saveState();
+            closeJsonModal();
+            showToast(`Saved ${totalItems} pop-up message(s)`);
+            return;
+          }
+
           const parsed = JSON.parse(jsonEditorTextarea.value);
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
             jsonStatusMsg.textContent = "JSON root must be an object.";
             return;
           }
 
-          // Support either nested { physics: { [chapter]: { [year]: url } } } or flat "physics|Chapter|2023": url
+          if (jsonModalMode === "popup") {
+            const sanitizeBucket = (bucket, fallbackList) => {
+              if (!Array.isArray(bucket)) return structuredClone(fallbackList);
+              const cleaned = bucket
+                .map((item) => {
+                  if (typeof item === "string") {
+                    const txt = item.trim();
+                    return txt ? { icon: "✨", text: txt } : null;
+                  }
+                  if (item && typeof item === "object") {
+                    const txt = String(item.text || "").trim();
+                    const ico = String(item.icon || "✨").trim() || "✨";
+                    return txt ? { icon: ico, text: txt } : null;
+                  }
+                  return null;
+                })
+                .filter(Boolean);
+              return cleaned.length > 0 ? cleaned : structuredClone(fallbackList);
+            };
+
+            const nextPopupOverrides = {
+              step: sanitizeBucket(parsed.step, STEP_QUOTES),
+              chapter: sanitizeBucket(parsed.chapter, CHAPTER_QUOTES),
+              block: sanitizeBucket(parsed.block, BLOCK_QUOTES)
+            };
+            const totalItems = nextPopupOverrides.step.length + nextPopupOverrides.chapter.length + nextPopupOverrides.block.length;
+            state.popupTextOverrides = nextPopupOverrides;
+            saveState();
+            closeJsonModal();
+            showToast(`Saved ${totalItems} pop-up message(s)`);
+            return;
+          }
+
           const normalized = { physics: {}, chemistry: {}, maths: {} };
           let appliedCount = 0;
 
@@ -3731,7 +4063,6 @@
         }
       });
 
-      // Escape Key Closes Open Modals
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeCellLinkModal();
@@ -3741,7 +4072,6 @@
         }
       });
 
-      // Corner Reset Button & Popover Logic
       const cornerResetBtn = document.getElementById("cornerResetBtn");
       const resetConfirmPopover = document.getElementById("resetConfirmPopover");
       const confirmTrackerResetBtn = document.getElementById("confirmTrackerResetBtn");
@@ -3772,9 +4102,7 @@
           if (typeof sessionStorage !== "undefined") {
             sessionStorage.removeItem(STORAGE_KEY);
           }
-        } catch (_) {
-          // Ignore storage removal restrictions
-        }
+        } catch (_) {}
         saveState("silent");
         positionTabSlider();
         renderGrid();
@@ -3787,7 +4115,6 @@
         }
       });
 
-      // Flush State on Tab Hide / Unload & Sync Across Tabs
       window.addEventListener("beforeunload", () => saveState("silent"));
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") saveState("silent");
@@ -3799,10 +4126,8 @@
         }
       });
 
-      // Keep Active Subject Tab Slider Aligned on Resize
       window.addEventListener("resize", positionTabSlider);
 
-      // Initial Boot
       saveState("silent");
       positionTabSlider();
       renderGrid();
