@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE PYQ Tracker</title>
+
+  <!-- Lexend Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Lexend', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #0b0a12;
+      --bg-elevated: #11101b;
+      --bg-surface: #141321;
+      --border-hairline: rgba(255, 255, 255, 0.065);
+      --border-accent: rgba(167, 139, 250, 0.24);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-purple: #a78bfa;
+      --accent-lavender: #c4b5fd;
+      --accent-blue: #60a5fa;
+      --accent-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow: visible;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Midnight + Muted Violet/Blue Radial Glow */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 72% 38% at 50% -4%, rgba(124, 58, 237, 0.17), transparent 72%),
+        radial-gradient(ellipse 46% 30% at 82% 8%, rgba(59, 130, 246, 0.11), transparent 70%),
+        radial-gradient(ellipse 42% 28% at 18% 12%, rgba(167, 139, 250, 0.09), transparent 70%),
+        linear-gradient(180deg, #0c0b14 0%, #0b0a12 55%, #09080f 100%);
+    }
+
+    /* Main Centered Container with Generous Side Margins */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 28px 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: visible;
+      zoom: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 10px 14px 12px;
+        gap: 6px;
+      }
+    }
+
+    /* Top Control Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 34px;
+    }
+
+    /* Subject Tabs Pill Strip */
+    .tabs-strip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px;
+      border-radius: 11px;
+      background: rgba(19, 18, 31, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.18);
+      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.75);
+    }
+
+    .tab-slider {
+      position: absolute;
+      top: 2.5px;
+      bottom: 2.5px;
+      left: 2.5px;
+      border-radius: 8.5px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(59, 130, 246, 0.22));
+      border: 1px solid rgba(196, 181, 253, 0.36);
+      box-shadow:
+        0 0 18px rgba(139, 92, 246, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .subject-tab {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4.5px 12px;
+      border-radius: 8.5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .subject-tab:hover {
+      color: #e2e8f0;
+    }
+
+    .subject-tab:active {
+      transform: scale(0.97);
+    }
+
+    .subject-tab.active {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Compact Inline Progress Indicator */
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 13px;
+      border-radius: 11px;
+      background: rgba(19, 18, 31, 0.88);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      font-size: 12px;
+      color: #cbd5e1;
+      box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    .progress-track {
+      width: 118px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 540px) {
+      .progress-track {
+        width: 78px;
+      }
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6 0%, #60a5fa 55%, #10b981 100%);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: translateX(-100%);
+    }
+
+    .progress-fill.pulse-boost::after {
+      animation: progressShimmer 0.75s ease-out;
+    }
+
+    @keyframes progressShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Floating Dopamine Quote Bubble */
+    .dopamine-bubble {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      max-width: 270px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(28, 22, 52, 0.96), rgba(18, 26, 46, 0.96));
+      border: 1px solid rgba(196, 181, 253, 0.48);
+      box-shadow:
+        0 14px 32px -8px rgba(0, 0, 0, 0.85),
+        0 0 20px rgba(139, 92, 246, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transform: translate(-50%, 0) scale(0.86);
+      opacity: 0;
+      animation: bubbleFloatUp 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .dopamine-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: #181a33;
+      border-right: 1px solid rgba(196, 181, 253, 0.48);
+      border-bottom: 1px solid rgba(196, 181, 253, 0.48);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .dopamine-bubble.block-celebration {
+      max-width: 330px;
+      padding: 9px 15px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(124, 58, 237, 0.34)), #161429;
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow:
+        0 18px 42px -8px rgba(0, 0, 0, 0.9),
+        0 0 28px rgba(16, 185, 129, 0.38);
+      font-size: 12px;
+      font-weight: 600;
+      animation: bubbleCelebrateUp 2.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .dopamine-bubble.block-celebration::after {
+      background: #17202d;
+      border-right-color: rgba(52, 211, 153, 0.65);
+      border-bottom-color: rgba(52, 211, 153, 0.65);
+    }
+
+    .dopamine-bubble-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5));
+    }
+
+    @keyframes bubbleFloatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 6px) scale(0.84);
+      }
+      14% {
+        opacity: 1;
+        transform: translate(-50%, -10px) scale(1.03);
+      }
+      24% {
+        transform: translate(-50%, -13px) scale(1);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -26px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -38px) scale(0.95);
+      }
+    }
+
+    @keyframes bubbleCelebrateUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 8px) scale(0.82);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(-50%, -12px) scale(1.06);
+      }
+      22% {
+        transform: translate(-50%, -15px) scale(1);
+      }
+      84% {
+        opacity: 1;
+        transform: translate(-50%, -30px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -44px) scale(0.96);
+      }
+    }
+
+    td.block-td.block-mastered {
+      box-shadow: inset 0 0 22px rgba(16, 185, 129, 0.24);
+    }
+
+    td.block-td.block-mastered .block-vertical-text::after {
+      content: " ✓";
+      color: #6ee7b7;
+    }
+
+    .progress-pct {
+      font-weight: 600;
+      color: #c4b5fd;
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-counts {
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Action Buttons Strip */
+    .actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      background: rgba(20, 19, 34, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.75);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      border-color: rgba(196, 181, 253, 0.48);
+      background: rgba(139, 92, 246, 0.15);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .action-btn.primary-add {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.26), rgba(59, 130, 246, 0.22));
+      border-color: rgba(167, 139, 250, 0.42);
+      color: #f3e8ff;
+    }
+
+    .action-btn.primary-add:hover {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.38), rgba(59, 130, 246, 0.32));
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.25);
+    }
+
+    /* Framed Spreadsheet Card with Clean 4-Corner Rounding */
+    .spreadsheet-card {
+      flex: 0 0 auto;
+      height: auto;
+      background: #12111d;
+      border: 1px solid rgba(167, 139, 250, 0.24);
+      border-radius: 10px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      box-shadow:
+        0 24px 64px -18px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.035) inset;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .spreadsheet-card.is-switching {
+      opacity: 0.35;
+      transform: translateY(3px);
+    }
+
+    .table-viewport {
+      flex: 0 0 auto;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      border-radius: 9px;
+    }
+
+    /* Spreadsheet Table */
+    table.pyq-grid {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    table.pyq-grid th,
+    table.pyq-grid td {
+      border-right: 1px solid rgba(255, 255, 255, 0.065);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+      padding: 0;
+      vertical-align: middle;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    table.pyq-grid th:last-child,
+    table.pyq-grid td:last-child {
+      border-right: none;
+    }
+
+    /* Clean Outer Corners */
+    table.pyq-grid thead tr:first-child th:first-child {
+      border-top-left-radius: 9px;
+    }
+
+    table.pyq-grid thead tr:first-child th:last-child {
+      border-top-right-radius: 9px;
+    }
+
+    table.pyq-grid tbody tr:last-child td:last-child {
+      border-bottom-right-radius: 9px;
+    }
+
+    .spreadsheet-card.has-footer table.pyq-grid tbody tr:last-child td:last-child,
+    .spreadsheet-card.has-footer td.block-td.last-block-cell {
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+
+    table.pyq-grid tbody tr:last-child td {
+      border-bottom: none !important;
+    }
+
+    /* Sticky Headers */
+    table.pyq-grid thead th {
+      position: static;
+      z-index: 20;
+      user-select: none;
+    }
+
+    table.pyq-grid thead tr:first-child th {
+      height: 25px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.22);
+    }
+
+    table.pyq-grid thead tr:nth-child(2) th {
+      height: 22px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #a5b4fc;
+      background: #141322;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25);
+    }
+
+    th.corner-th {
+      z-index: 30;
+      width: 48px;
+      background: #171526;
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25) !important;
+    }
+
+    /* Centered & Enlarged Chapters Title (14px, weight 600) */
+    th.chapters-th {
+      z-index: 30;
+      width: 285px;
+      text-align: center !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.01em;
+      color: #f8fafc !important;
+      background: #171526;
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25) !important;
+    }
+
+    th.chem-link-th {
+      z-index: 30;
+      width: 62px;
+      text-align: center !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.03em;
+      color: #c4b5fd !important;
+      background: #171526;
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.25) !important;
+    }
+
+    td.chem-link-td {
+      height: 24px;
+      width: 62px;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.012);
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+      padding: 0 4px;
+    }
+
+    th.top-pyqs-th {
+      background:
+        linear-gradient(90deg, rgba(124, 58, 237, 0.32) 0%, rgba(79, 70, 229, 0.34) 50%, rgba(37, 99, 235, 0.28) 100%),
+        #181628;
+      color: #ede9fe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 16px rgba(167, 139, 250, 0.35);
+    }
+
+    th.year-th.col-highlighted {
+      background: rgba(139, 92, 246, 0.18) !important;
+      color: #f3e8ff !important;
+    }
+
+    .year-header-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(165, 180, 252, 0.32);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease, text-shadow 0.16s ease;
+    }
+
+    .year-header-link:hover {
+      color: #ffffff;
+      border-bottom-color: rgba(196, 181, 253, 0.85);
+      text-shadow: 0 0 12px rgba(167, 139, 250, 0.4);
+    }
+
+    th.year-th.year-completed,
+    th.year-th.year-completed span {
+      position: relative;
+      color: #a7f3d0;
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+
+    th.year-th.year-completed::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(148, 163, 184, 0.52);
+      box-shadow: none;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* Thin Block Divider Between Groups */
+    tr.block-boundary td:not(.block-td) {
+      border-bottom: 1px solid rgba(167, 139, 250, 0.24);
+    }
+
+    /* Vertical Merged Block Cell with Inset Rounded Accent Pill */
+    td.block-td {
+      position: relative;
+      z-index: 12;
+      width: 48px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.24) !important;
+      overflow: hidden;
+    }
+
+    td.block-td.last-block-cell {
+      border-bottom: none !important;
+      border-bottom-left-radius: 9px;
+    }
+
+    .block-inset-pill {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      bottom: 4px;
+      width: 3px;
+      border-radius: 999px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    td.block-td:hover .block-inset-pill {
+      transform: scaleY(1.015);
+      opacity: 1;
+    }
+
+    .block-vertical-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: inline-block;
+      white-space: nowrap;
+      padding: 3px 0 3px 3px;
+      line-height: 1.05;
+    }
+
+    /* Chapter Cell — Clean Tinted Background, Extra Margin & Compact Row Height */
+    td.chapter-td {
+      position: relative;
+      z-index: 11;
+      height: 24px;
+      padding: 0 26px 0 22px;
+      font-size: 11px;
+      font-weight: 450;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-right: 1px solid rgba(167, 139, 250, 0.22) !important;
+    }
+
+    .chapter-label-inner {
+      display: inline-block;
+      margin-left: 8px;
+      margin-right: 14px;
+    }
+
+    .chapter-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(241, 245, 249, 0.28);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease, text-shadow 0.16s ease;
+    }
+
+    .chapter-link:hover {
+      color: #ffffff;
+      border-bottom-color: rgba(196, 181, 253, 0.85);
+      text-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+    }
+
+    .chapter-completed-text {
+      position: relative;
+      display: inline-block;
+      color: #94a3b8;
+      opacity: 0.85;
+    }
+
+    .chapter-completed-text::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: 52%;
+      height: 1.6px;
+      background: rgba(148, 163, 184, 0.55);
+      box-shadow: none;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .chapter-cell-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding-right: 6px;
+    }
+
+    .chapter-delete-btn {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    tr.chapter-tr:hover .chapter-delete-btn,
+    .chapter-delete-btn:focus-visible {
+      opacity: 0.85;
+    }
+
+    .chapter-delete-btn:hover {
+      opacity: 1 !important;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.38);
+      transform: scale(1.06);
+    }
+
+    tr.chapter-tr {
+      animation: rowFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes rowFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    tr.chapter-tr:hover td.chapter-td {
+      color: #ffffff;
+      font-weight: 500;
+      filter: brightness(1.16);
+    }
+
+    tr.chapter-tr:hover td.year-td {
+      background-color: rgba(167, 139, 250, 0.055);
+    }
+
+    /* Year Cell */
+    td.year-td {
+      height: 24px;
+      text-align: center;
+      position: relative;
+      background-color: rgba(255, 255, 255, 0.006);
+      cursor: pointer;
+    }
+
+    td.year-td.col-highlighted {
+      background-color: rgba(139, 92, 246, 0.055);
+    }
+
+    tr.chapter-tr:hover td.year-td.col-highlighted {
+      background-color: rgba(139, 92, 246, 0.11);
+    }
+
+    td.year-td.cell-done {
+      background-color: rgba(16, 185, 129, 0.095) !important;
+      box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.08);
+    }
+
+    tr.chapter-tr:hover td.year-td.cell-done {
+      background-color: rgba(16, 185, 129, 0.145) !important;
+    }
+    /* Cell Controls Container: Checkbox + Split Link/Change Pill */
+    .cell-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 100%;
+      width: 100%;
+      padding: 0 6px;
+      position: relative;
+    }
+    /* Combined Split Link + Change Button */
+    .link-split-btn {
+      display: inline-flex;
+      align-items: stretch;
+      height: 15px;
+      box-sizing: border-box;
+      border-radius: 4.5px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 14, 26, 0.65);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .link-split-btn.is-hidden {
+      display: none;
+    }
+
+    .link-split-btn:hover {
+      border-color: rgba(167, 139, 250, 0.42);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.16);
+    }
+
+    .link-split-btn.has-link {
+      border-color: rgba(96, 165, 250, 0.3);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .link-split-btn.custom-override {
+      border-color: rgba(167, 139, 250, 0.42);
+      background: rgba(139, 92, 246, 0.14);
+    }
+
+    .link-open-part {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5.5px;
+      border: none;
+      background: transparent;
+      color: #93c5fd;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .link-split-btn.custom-override .link-open-part {
+      color: #c4b5fd;
+    }
+
+    .link-open-part:hover {
+      background: rgba(96, 165, 250, 0.22);
+      color: #e0f2fe;
+    }
+
+    .link-change-part {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.02);
+      color: #94a3b8;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .link-change-part:hover {
+      background: rgba(167, 139, 250, 0.24);
+      color: #f5d0fe;
+    }
+
+    /* Completion Checkbox */
+    .pyq-checkbox {
+      width: 15px;
+      height: 15px;
+      min-width: 15px;
+      min-height: 15px;
+      box-sizing: border-box;
+      border-radius: 4.5px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 14, 26, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      color: transparent;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pyq-checkbox:hover {
+      border-color: rgba(167, 139, 250, 0.85);
+      transform: scale(1.08);
+    }
+
+    .pyq-checkbox.checked {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      animation: checkPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .pyq-checkbox svg {
+      width: 10px;
+      height: 10px;
+      stroke-width: 2.8;
+    }
+
+    /* Celebratory Micro-Sparkles & Shockwave Ring on Check */
+    .sparkle-ring {
+      position: fixed;
+      width: 16px;
+      height: 16px;
+      margin-left: -8px;
+      margin-top: -8px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(52, 211, 153, 0.9);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+      pointer-events: none;
+      animation: sparkleRingExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 30;
+    }
+
+    @keyframes sparkleRingExpand {
+      0% {
+        opacity: 0.95;
+        transform: scale(0.45);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(2.15);
+      }
+    }
+
+    .sparkle-dot {
+      position: fixed;
+      width: 4.5px;
+      height: 4.5px;
+      margin-left: -2.25px;
+      margin-top: -2.25px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: sparkleFly 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 31;
+    }
+
+    .sparkle-star {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      margin-top: -4px;
+      pointer-events: none;
+      animation: sparkleStarFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 32;
+    }
+
+    @keyframes sparkleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.15);
+      }
+    }
+
+    @keyframes sparkleStarFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(165deg) scale(0.2);
+      }
+    }
+
+    /* Chain-Link Open Button */
+    .link-open-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .link-open-btn:hover {
+      color: #e9d5ff;
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(167, 139, 250, 0.35);
+      transform: scale(1.08);
+    }
+
+    .link-open-btn.has-link {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.24);
+    }
+
+    .link-open-btn.has-link:hover {
+      color: #bfdbfe;
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(147, 197, 253, 0.45);
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.25);
+    }
+
+    .link-open-btn.custom-override {
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(167, 139, 250, 0.32);
+    }
+
+    /* Dedicated Edit Pencil Button Beside Chain Link */
+    .link-edit-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.65;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    tr.chapter-tr:hover .link-edit-btn,
+    .link-edit-btn:focus-visible {
+      opacity: 1;
+      color: #cbd5e1;
+    }
+
+    .link-edit-btn:hover {
+      opacity: 1 !important;
+      color: #f5d0fe;
+      background: rgba(192, 132, 252, 0.18);
+      border-color: rgba(216, 180, 254, 0.35);
+      transform: scale(1.08);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 4, 10, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      background: #141322;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.9);
+      transform: translateY(8px) scale(0.985);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      border-radius: 10px;
+      background: #0d0c17;
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      color: #f1f5f9;
+      font-size: 12.5px;
+      padding: 8px 11px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      border-color: rgba(196, 181, 253, 0.6);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+
+    .field-textarea {
+      min-height: 155px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      right: 24px;
+      z-index: 80;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(23, 21, 38, 0.96);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Corner Reset Button & Confirmation Popover */
+    .corner-reset-wrap {
+      position: relative;
+      z-index: 55;
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .corner-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: rgba(20, 19, 34, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.75);
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .corner-reset-btn:hover {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.36);
+      background: rgba(34, 16, 26, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .corner-reset-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .reset-confirm-popover {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #171526;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.92);
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .reset-confirm-popover.open {
+      display: inline-flex;
+    }
+
+    .reset-confirm-go {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      background: rgba(244, 63, 94, 0.22);
+      color: #fecdd3;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .reset-confirm-go:hover {
+      background: rgba(244, 63, 94, 0.36);
+      color: #ffffff;
+    }
+
+    .reset-confirm-cancel {
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+      color: #94a3b8;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .reset-confirm-cancel:hover {
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Compact Other Resources Footer Strip Inside Spreadsheet Card */
+    .other-resources-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 14px;
+      border-top: 1px solid rgba(167, 139, 250, 0.22);
+      background: rgba(23, 21, 38, 0.72);
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+      font-size: 11px;
+    }
+
+    .other-resources-label {
+      color: #94a3b8;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .other-resource-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 9px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      color: #ddd6fe;
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+
+    .other-resource-chip:hover {
+      background: rgba(139, 92, 246, 0.26);
+      border-color: rgba(196, 181, 253, 0.65);
+      color: #ffffff;
+      transform: translateY(-0.5px);
+    }
+
+    .other-resource-pill {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .other-resource-pill:hover {
+      border-color: rgba(196, 181, 253, 0.65);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.18);
+    }
+
+    .other-resource-pill.custom-override {
+      border-color: rgba(192, 132, 252, 0.55);
+      background: rgba(139, 92, 246, 0.2);
+    }
+
+    .other-resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 9px;
+      color: #ddd6fe;
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .other-resource-link:hover {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ffffff;
+    }
+
+    .other-resource-edit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 7px;
+      border: none;
+      border-left: 1px solid rgba(167, 139, 250, 0.24);
+      background: rgba(255, 255, 255, 0.02);
+      color: #94a3b8;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .other-resource-edit:hover {
+      background: rgba(167, 139, 250, 0.26);
+      color: #f5d0fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Compact Control Strip -->
+    <header class="top-bar">
+      <!-- 1. Three Subject Tabs -->
+      <nav class="tabs-strip" role="tablist" aria-label="JEE Subjects">
+        <div id="tabSlider" class="tab-slider"></div>
+        <button type="button" class="subject-tab active" data-subject="physics" role="tab" aria-selected="true">
+          <span>⚡</span>
+          <span>Physics</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="chemistry" role="tab" aria-selected="false">
+          <span>🧪</span>
+          <span>Chemistry</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="maths" role="tab" aria-selected="false">
+          <span>📐</span>
+          <span>Maths</span>
+        </button>
+      </nav>
+
+      <!-- 2. Compact Inline Progress Indicator -->
+      <div class="progress-pill" aria-live="polite">
+        <span id="progressCounts" class="progress-counts">0 / 0</span>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <span id="progressPercent" class="progress-pct">0%</span>
+      </div>
+
+      <!-- 3. JSON Links & + Add Actions -->
+      <div class="actions-group">
+        <button type="button" id="openJsonModalBtn" class="action-btn" title="Manage or import/export Base Links JSON">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/>
+            <path d="M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/>
+          </svg>
+          <span>JSON Links</span>
+        </button>
+
+        <button type="button" id="openAddModalBtn" class="action-btn primary-add" title="Add a custom chapter or year column">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+          <span>Add</span>
+        </button>
+
+        <!-- Reset Button Beside Add -->
+        <div class="corner-reset-wrap" id="cornerResetWrap">
+          <button type="button" id="cornerResetBtn" class="corner-reset-btn" title="Reset all checks, custom links, chapters, and years">
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset</span>
+          </button>
+          <div id="resetConfirmPopover" class="reset-confirm-popover" role="region" aria-label="Confirm tracker reset">
+            <span>Reset all?</span>
+            <button type="button" id="confirmTrackerResetBtn" class="reset-confirm-go">Reset</button>
+            <button type="button" id="cancelTrackerResetBtn" class="reset-confirm-cancel">No</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Spreadsheet Table Card -->
+    <section id="spreadsheetCard" class="spreadsheet-card" aria-label="JEE PYQ Spreadsheet">
+      <div id="tableViewport" class="table-viewport">
+        <table id="pyqGrid" class="pyq-grid">
+          <thead id="pyqThead"></thead>
+          <tbody id="pyqTbody"></tbody>
+        </table>
+      </div>
+      <div id="otherResourcesBar" class="other-resources-bar hidden" aria-label="Other Resources">
+        <span class="other-resources-label">Other Resources:</span>
+        <div id="otherResourcesList" class="inline-flex flex-wrap items-center gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Single Cell Link Edit Modal -->
+  <div id="cellLinkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cellLinkTitle">
+    <div class="modal-panel">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="cellLinkTitle" class="text-sm font-semibold text-slate-100">Edit PYQ Link</h2>
+          <p id="cellLinkSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="closeCellLinkModal" class="text-slate-400 hover:text-slate-100 p-1 rounded-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <label for="cellLinkInput" class="block text-xs text-slate-300 mb-1.5">YouTube / Video URL</label>
+      <input
+        type="url"
+        id="cellLinkInput"
+        class="field-input"
+        placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/results?search_query=..."
+      />
+      <p id="cellDefaultHint" class="text-[11px] text-slate-400 mt-2 truncate"></p>
+
+      <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/10">
+        <button type="button" id="resetCellLinkBtn" class="action-btn text-rose-300 border-rose-400/25 hover:bg-rose-500/15">
+          Reset to Default
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cancelCellLinkBtn" class="action-btn">Cancel</button>
+          <button type="button" id="saveCellLinkBtn" class="action-btn primary-add">Save Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Base Links JSON Manager Modal -->
+  <div id="jsonLinksModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal-panel max-w-2xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="jsonModalTitle" class="text-sm font-semibold text-slate-100">Base Links JSON Configuration</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Paste, upload a <code class="text-purple-300">.json</code> file, copy, or download default &amp; custom link mappings.
+          </p>
+        </div>
+        <button type="button" id="closeJsonModal" class="text-slate-400 hover:text-slate-100 p-1 rounded-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mb-2.5">
+        <label class="action-btn cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+          </svg>
+          <span>Upload .json</span>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+        </label>
+        <button type="button" id="copyJsonBtn" class="action-btn">Copy JSON</button>
+        <button type="button" id="downloadJsonBtn" class="action-btn">Download .json</button>
+        <button type="button" id="loadDefaultsBtn" class="action-btn">Load Defaults</button>
+      </div>
+
+      <textarea id="jsonEditorTextarea" class="field-textarea" spellcheck="false"></textarea>
+      <p id="jsonStatusMsg" class="text-[11.5px] text-slate-400 mt-1.5 min-h-[16px]"></p>
+
+      <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-white/10">
+        <button type="button" id="cancelJsonModalBtn" class="action-btn">Close</button>
+        <button type="button" id="applyJsonBtn" class="action-btn primary-add">Apply JSON Links</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Chapter or Year Modal -->
+  <div id="addItemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-panel">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="addModalTitle" class="text-sm font-semibold text-slate-100">Add Chapter or Year Column</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Customize your active subject syllabus or PYQ year columns.</p>
+        </div>
+        <button type="button" id="closeAddModal" class="text-slate-400 hover:text-slate-100 p-1 rounded-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex gap-2 mb-3">
+        <button type="button" id="modeChapterBtn" class="action-btn primary-add flex-1 justify-center">Add Chapter</button>
+        <button type="button" id="modeYearBtn" class="action-btn flex-1 justify-center">Add Year</button>
+      </div>
+
+      <div id="addChapterForm" class="space-y-3">
+        <div>
+          <label for="newChapterBlockSelect" class="block text-xs text-slate-300 mb-1">Target Block</label>
+          <select id="newChapterBlockSelect" class="field-select"></select>
+        </div>
+        <div>
+          <label for="newChapterNameInput" class="block text-xs text-slate-300 mb-1">Chapter Name</label>
+          <input type="text" id="newChapterNameInput" class="field-input" placeholder="e.g., Nuclear Physics or Surface Chemistry" />
+        </div>
+      </div>
+
+      <div id="addYearForm" class="space-y-3 hidden">
+        <div>
+          <label for="newYearInput" class="block text-xs text-slate-300 mb-1">PYQ Year (e.g., 2021 or 2026)</label>
+          <input type="text" id="newYearInput" class="field-input" placeholder="2026" maxlength="10" />
+        </div>
+      </div>
+
+      <p id="addModalError" class="text-[11.5px] text-rose-400 mt-2 min-h-[16px]"></p>
+
+      <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-white/10">
+        <button type="button" id="cancelAddModalBtn" class="action-btn">Cancel</button>
+        <button type="button" id="confirmAddBtn" class="action-btn primary-add">Add Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "jee_pyq_tracker_v2_state";
+      const BACKUP_STORAGE_KEY = "jee_pyq_tracker_v2_backup";
+      const DEFAULT_YEARS = ["2019", "2020", "2022", "2023", "2024", "2025"];
+      const CHEMISTRY_MILESTONE_COLS = ["25%", "50%", "75%", "Done"];
+      const MATHS_MILESTONE_COLS = ["Class Notes", "50%", "100%"];
+      const SUBJECT_OTHER_RESOURCES = {
+        physics: [
+          { label: "Circuit Questions", url: "https://www.youtube.com/watch?v=8CePF5CaYf0" },
+          { label: "Graphical Questions", url: "https://www.youtube.com/watch?v=tWIQa3qUbPs" },
+          { label: "Experiment Questions", url: "https://youtu.be/WPOo4TH3L6E" }
+        ],
+        chemistry: [
+          { label: "Top PYQs Organic 2025", url: "https://www.youtube.com/watch?v=i1tbNSIgN48&list=PLJ588xUwp2Do&index=2" }
+        ],
+        maths: [
+          { label: "Class 12 Tricks", url: "https://www.youtube.com/watch?v=PsOTnDrfldw" },
+          { label: "Class 11 Tricks", url: "https://www.youtube.com/watch?v=dDwuQdTH8JM" }
+        ]
+      };
+      let memoryFallbackState = null;
+      const BLOCK_THEMES = {
+        rose: {
+          blockBg: "#261724",
+          chapterBg: "#2c1927",
+          pillColor: "#fb7185",
+          borderColor: "rgba(251, 113, 133, 0.45)",
+          pillGlow: "0 0 10px rgba(251, 113, 133, 0.5)",
+          textColor: "#fda4af"
+        },
+        amber: {
+          blockBg: "#271e16",
+          chapterBg: "#2d2217",
+          pillColor: "#fbbf24",
+          borderColor: "rgba(251, 191, 36, 0.45)",
+          pillGlow: "0 0 10px rgba(251, 191, 36, 0.48)",
+          textColor: "#fcd34d"
+        },
+        lavender: {
+          blockBg: "#1e1833",
+          chapterBg: "#231b3d",
+          pillColor: "#a78bfa",
+          borderColor: "rgba(167, 139, 250, 0.48)",
+          pillGlow: "0 0 10px rgba(167, 139, 250, 0.52)",
+          textColor: "#c4b5fd"
+        },
+        sky: {
+          blockBg: "#142333",
+          chapterBg: "#16283c",
+          pillColor: "#38bdf8",
+          borderColor: "rgba(56, 189, 248, 0.46)",
+          pillGlow: "0 0 10px rgba(56, 189, 248, 0.52)",
+          textColor: "#7dd3fc"
+        },
+        emerald: {
+          blockBg: "#132622",
+          chapterBg: "#152c27",
+          pillColor: "#34d399",
+          borderColor: "rgba(52, 211, 153, 0.46)",
+          pillGlow: "0 0 10px rgba(52, 211, 153, 0.5)",
+          textColor: "#6ee7b7"
+        }
+      };
+
+      // Complete JEE Main Syllabus Across Physics, Chemistry & Maths
+      const SYLLABUS = {
+        physics: {
+          label: "Physics",
+          blocks: [
+            {
+              name: "Block 1",
+              theme: "rose",
+              chapters: [
+                "Kinematics",
+                "Laws of Motion",
+                "Gravitation",
+                "Electrostatics",
+                "Capacitor"
+              ]
+            },
+            {
+              name: "Block 2",
+              theme: "amber",
+              chapters: [
+                "Units Dimensions Errors & Vectors",
+                "KTG & Thermodynamics",
+                "Current Electricity",
+                "Moving Charges & MEC",
+                "Modern Physics"
+              ]
+            },
+            {
+              name: "Block 3",
+              theme: "lavender",
+              chapters: [
+                "Rotational Motion",
+                "WEP & Circular Motion",
+                "Solids",
+                "Electromagnetic Induction",
+                "Alternating Current",
+                "Ray Optics",
+                "Semiconductors"
+              ]
+            },
+            {
+              name: "Block 4",
+              theme: "sky",
+              chapters: [
+                "Simple Harmonic Motion",
+                "COM & Collision",
+                "EM Waves",
+                "Thermal Properties & Heat Transfer",
+                "Wave Motion",
+                "Wave Optics",
+                "Fluid Mechanics"
+              ]
+            }
+          ]
+        },
+        chemistry: {
+          label: "Chemistry",
+          blocks: [
+            {
+              name: "Physical",
+              theme: "rose",
+              chapters: [
+                "Mole Concept & Stoichiometry",
+                "Atomic Structure",
+                "Chemical Thermodynamics",
+                "Chemical & Ionic Equilibrium",
+                "Solutions",
+                "Electrochemistry",
+                "Chemical Kinetics"
+              ]
+            },
+            {
+              name: "Inorganic",
+              theme: "amber",
+              chapters: [
+                "Classification & Periodicity",
+                "Chemical Bonding & Molecular Structure",
+                "p-Block Elements",
+                "d- and f-Block Elements",
+                "Coordination Compounds"
+              ]
+            },
+            {
+              name: "Organic",
+              theme: "lavender",
+              chapters: [
+                "General Organic Chemistry (GOC)",
+                "Hydrocarbons",
+                "Haloalkanes & Haloarenes",
+                "Alcohols, Phenols & Ethers",
+                "Aldehydes, Ketones & Carboxylic Acids",
+                "Amines"
+              ]
+            },
+            {
+              name: "Practical",
+              theme: "sky",
+              chapters: [
+                "Biomolecules",
+                "Practical Organic & Inorganic Chemistry",
+                "Qualitative Salt Analysis"
+              ]
+            }
+          ]
+        },
+        maths: {
+          label: "Maths",
+          blocks: [
+            {
+              name: "Lap 1",
+              theme: "emerald",
+              chapters: [
+                "Sequence & Series",
+                "Matrices & Determinants",
+                "Vectors & 3D-Geometry",
+                "Quadratic Equations",
+                "Complex Numbers",
+                "Binomial Theorem",
+                "Statistics"
+              ]
+            },
+            {
+              name: "Lap 2",
+              theme: "sky",
+              chapters: [
+                "Limits Continuity Derivatives",
+                "Differential Equations",
+                "Area Under The Curve",
+                "Integration (Indefinite+Definite)"
+              ]
+            },
+            {
+              name: "Lap 3",
+              theme: "amber",
+              chapters: [
+                "Permutations & Combinations",
+                "Probability",
+                "Sets, Relation & Functions",
+                "Application of Derivatives"
+              ]
+            },
+            {
+              name: "Lap 4",
+              theme: "rose",
+              chapters: [
+                "Straight Lines",
+                "Circles",
+                "Conic Sections",
+                "Trigonometry & Inverse Trigo."
+              ]
+            }
+          ]
+        }
+      };
+
+      // Default Base Links JSON Map (can be replaced/merged via JSON Links modal or CUSTOM_JSON_OVERRIDES)
+      const DEFAULT_BASE_LINKS = {
+        physics: {},
+        chemistry: {},
+        maths: {}
+      };
+
+      // Optional direct override hook for code editors
+      const CUSTOM_JSON_OVERRIDES = {};
+
+      // Chapter-level playlist/resource links (keyed by subject -> chapter name)
+      const CHAPTER_PLAYLIST_LINKS = {
+        physics: {
+          "Kinematics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePLItW_yyRSUfrzSqA5ezpqL",
+          "Laws of Motion": "https://www.youtube.com/playlist?list=PLjvx7xqdpePIZbs8Yf8Pi34ek7MMmj9rb",
+          "Gravitation": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJBciKC3lFr_d00mDQceq8s",
+          "Electrostatics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL-IQ8QCmk5BpycShF0RaKO",
+          "Capacitor": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJyUSPmJSQK_M7W-Z-qN9iW",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJ2frgR0Q6FwVllpWUxUo_Y",
+          "KTG & Thermodynamics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL4PBaaFvkMbALzJP3DPFQM",
+          "Current Electricity": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJJNDrvHyZEdwu2uGohWaCU",
+          "Moving Charges & MEC": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL2mwAZqflTLYlAbvdLA8J4",
+          "Modern Physics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL4vTqUUyIbtg5FubHYGNFr",
+          "Rotational Motion": "https://www.youtube.com/playlist?list=PLjvx7xqdpePLNEB-VLtUhBnF5LZmoYapS",
+          "WEP & Circular Motion": "https://www.youtube.com/playlist?list=PLjvx7xqdpePIfZAomhvUbS0q8QF69SzQu",
+          "Solids": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL5iNvM26ZGPhVQJyHKBokr",
+          "Electromagnetic Induction": "https://www.youtube.com/playlist?list=PLjvx7xqdpePKLweoAM4zkoZs02Ss6YKMR",
+          "Alternating Current": "https://www.youtube.com/playlist?list=PLjvx7xqdpePLqHPbozt5lLpkHvhrzecop",
+          "Ray Optics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePKE_6kKSGES5qJtCz-kd_5d",
+          "Semiconductors": "https://www.youtube.com/playlist?list=PLjvx7xqdpePLhZB09b59Df7ivOAwMiRuf",
+          "Simple Harmonic Motion": "https://www.youtube.com/playlist?list=PLjvx7xqdpePKJBO8-qr0Im7QmJ86vZ_Rm",
+          "COM & Collision": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJVQvIDMa9inrxGWyi-Vnr2",
+          "EM Waves": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJ3lHx7uc5dSi-JqmJweDSZ",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJZ1hTpE-y-BKiwtdJFXLKF",
+          "Wave Motion": "https://www.youtube.com/playlist?list=PLjvx7xqdpePIBAIo5trSIhWP7viOOI5oD",
+          "Wave Optics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePJ3lHx7uc5dSi-JqmJweDSZ",
+          "Fluid Mechanics": "https://www.youtube.com/playlist?list=PLjvx7xqdpePL2VCkyQT1KsQ1lPt7qs8fj"
+        },
+        chemistry: {
+          "Mole Concept & Stoichiometry": "https://www.canvasclasses.in/the-crucible",
+          "Atomic Structure": "https://www.canvasclasses.in/the-crucible",
+          "Chemical Thermodynamics": "https://www.canvasclasses.in/the-crucible",
+          "Chemical & Ionic Equilibrium": "https://www.canvasclasses.in/the-crucible",
+          "Solutions": "https://www.canvasclasses.in/the-crucible",
+          "Electrochemistry": "https://www.canvasclasses.in/the-crucible",
+          "Chemical Kinetics": "https://www.canvasclasses.in/the-crucible",
+          "Classification & Periodicity": "https://www.canvasclasses.in/the-crucible",
+          "Chemical Bonding & Molecular Structure": "https://www.canvasclasses.in/the-crucible",
+          "p-Block Elements": "https://www.canvasclasses.in/the-crucible",
+          "d- and f-Block Elements": "https://www.canvasclasses.in/the-crucible",
+          "Coordination Compounds": "https://www.canvasclasses.in/the-crucible",
+          "General Organic Chemistry (GOC)": "https://www.youtube.com/watch?v=W9zKg-uEass&list=PLbzo5aeKeNJs&index=4&pp=iAQBsAgC",
+          "Hydrocarbons": "https://www.youtube.com/watch?v=yFqG6WzW0gE&list=PLbzo5aeKeNJs&index=3&pp=iAQBsAgC",
+          "Haloalkanes & Haloarenes": "https://www.youtube.com/watch?v=W4V-v5Zfees&list=PLbzo5aeKeNJs&index=2&pp=iAQBsAgC",
+          "Alcohols, Phenols & Ethers": "https://www.youtube.com/watch?v=G-0MFZhSFmk&list=PLbzo5aeKeNJs&index=10&pp=iAQBsAgC",
+          "Aldehydes, Ketones & Carboxylic Acids": "https://www.youtube.com/watch?v=cp8IYUaMv8M&list=PLbzo5aeKeNJs&index=9&pp=iAQBsAgC",
+          "Amines": "https://www.youtube.com/watch?v=4iQ-cFn4Odc&list=PLbzo5aeKeNJs&index=8&pp=iAQBsAgC",
+          "Biomolecules": "https://www.youtube.com/watch?v=24B9yKO20uU&list=PLbzo5aeKeNJs&index=7&pp=iAQB0gcJCbIIAYcqIYzvsAgC",
+          "Practical Organic & Inorganic Chemistry": "https://www.canvasclasses.in/the-crucible",
+          "Qualitative Salt Analysis": "https://www.canvasclasses.in/the-crucible"
+        },
+        maths: {
+          "Sequence & Series": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Matrices & Determinants": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Vectors & 3D-Geometry": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Quadratic Equations": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Complex Numbers": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Binomial Theorem": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Statistics": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Limits Continuity Derivatives": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Differential Equations": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Area Under The Curve": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Integration (Indefinite+Definite)": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Permutations & Combinations": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Probability": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Sets, Relation & Functions": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Application of Derivatives": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Straight Lines": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Circles": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Conic Sections": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs",
+          "Trigonometry & Inverse Trigo.": "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs"
+        }
+      };
+
+      // Populate clean default YouTube PYQ search URLs for every subject, chapter, and year
+      (function seedDefaultLinks() {
+        const PHYSICS_2019_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=CnakrR_poQM",
+          "Laws of Motion": "https://www.youtube.com/watch?v=S32_6UX3gKU",
+          "Gravitation": "https://www.youtube.com/watch?v=n4yHrja6sRA",
+          "Electrostatics": "https://www.youtube.com/watch?v=pzsEySawt5E",
+          "Capacitor": "https://www.youtube.com/watch?v=g3cNs2bxWxY",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=V6qwN0Jurao",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=elgjMnzfUoc",
+          "Current Electricity": "https://www.youtube.com/watch?v=bjSLqDwSvU4",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=yfBVewiU7AY",
+          "Modern Physics": "https://www.youtube.com/watch?v=0c1n3-UMtP8",
+          "Rotational Motion": "https://www.youtube.com/watch?v=WzT1VtNTrYY",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=clpQwoY3szo",
+          "Solids": "https://www.youtube.com/watch?v=brJ1tTjv_XM",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=m_DGggXtvWU",
+          "Alternating Current": "https://www.youtube.com/watch?v=Tr6PhZ588cQ",
+          "Ray Optics": "https://www.youtube.com/watch?v=NtoH49krlLg",
+          "Semiconductors": "https://www.youtube.com/watch?v=LF-edn6DyhQ",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=kRghlRvaPxc",
+          "COM & Collision": "https://www.youtube.com/watch?v=e1ypZS7pnfQ",
+          "EM Waves": "https://www.youtube.com/watch?v=eEcZmWSrggU",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=Yb-B-GEMIfc",
+          "Wave Motion": "https://www.youtube.com/watch?v=KVuGY9EMgm0",
+          "Wave Optics": "https://www.youtube.com/watch?v=t2uRhk_gjIU",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=ai-DJJ4nj2o"
+        };
+
+        const PHYSICS_2020_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=413s",
+          "Laws of Motion": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=1242s",
+          "Gravitation": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=6176s",
+          "Electrostatics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=11851s",
+          "Capacitor": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=13747s",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=99s",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=10662s",
+          "Current Electricity": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=14995s",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=15929s",
+          "Modern Physics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=21399s",
+          "Rotational Motion": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=4002s",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=2271s",
+          "Solids": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=7566s",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=17366s",
+          "Alternating Current": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=18317s",
+          "Ray Optics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=18618s",
+          "Semiconductors": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=20863s",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=9359s",
+          "COM & Collision": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=3035s",
+          "EM Waves": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=20268s",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=9974s",
+          "Wave Motion": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=11294s",
+          "Wave Optics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=19835s",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=TDD2Ww5sV5A&t=8144s"
+        };
+
+        const PHYSICS_2022_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=1527s",
+          "Laws of Motion": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=3831s",
+          "Gravitation": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=8404s",
+          "Electrostatics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=15320s",
+          "Capacitor": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=16918s",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=159s",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=13263s",
+          "Current Electricity": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=18483s",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=19869s",
+          "Modern Physics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=29370s",
+          "Rotational Motion": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=7136s",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=5118s",
+          "Solids": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=9158s",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=21555s",
+          "Alternating Current": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=22581s",
+          "Ray Optics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=23850s",
+          "Semiconductors": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=27468s",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=11443s",
+          "COM & Collision": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=6237s",
+          "EM Waves": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=26157s",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=12112s",
+          "Wave Motion": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=14214s",
+          "Wave Optics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=25481s",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=wkoTtlQ7T-I&t=9721s"
+        };
+
+        const PHYSICS_2023_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=1717s",
+          "Laws of Motion": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=3173s",
+          "Gravitation": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=7868s",
+          "Electrostatics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=15061s",
+          "Capacitor": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=18064s",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=80s",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=12711s",
+          "Current Electricity": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=19080s",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=21375s",
+          "Modern Physics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=32606s",
+          "Rotational Motion": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=6089s",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=3564s",
+          "Solids": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=9328s",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=23344s",
+          "Alternating Current": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=25471s",
+          "Ray Optics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=26080s",
+          "Semiconductors": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=31773s",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=8619s",
+          "COM & Collision": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=5516s",
+          "EM Waves": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=31554s",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=12070s",
+          "Wave Motion": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=14069s",
+          "Wave Optics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=29686s",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=i5FAg5Nmito&t=10401s"
+        };
+
+        const PHYSICS_2024_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=2049s",
+          "Laws of Motion": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=3719s",
+          "Gravitation": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=9209s",
+          "Electrostatics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=15993s",
+          "Capacitor": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=18691s",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=135s",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=14319s",
+          "Current Electricity": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=20202s",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=23354s",
+          "Modern Physics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=34071s",
+          "Rotational Motion": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=7804s",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=5222s",
+          "Solids": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=11461s",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=25693s",
+          "Alternating Current": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=27780s",
+          "Ray Optics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=31251s",
+          "Semiconductors": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=32884s",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=10695s",
+          "COM & Collision": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=6663s",
+          "EM Waves": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=32275s",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=15060s",
+          "Wave Motion": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=15176s",
+          "Wave Optics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=29254s",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=o60h6_9HM3s&t=12496s"
+        };
+
+        const PHYSICS_2025_CHAPTER_LINKS = {
+          "Kinematics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=1144s",
+          "Laws of Motion": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=2625s",
+          "Gravitation": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=8035s",
+          "Electrostatics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=17787s",
+          "Capacitor": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=20749s",
+          "Units Dimensions Errors & Vectors": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=138s",
+          "KTG & Thermodynamics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=15448s",
+          "Current Electricity": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=22113s",
+          "Moving Charges & MEC": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=23064s",
+          "Modern Physics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=37044s",
+          "Rotational Motion": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=5107s",
+          "WEP & Circular Motion": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=3169s",
+          "Solids": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=9108s",
+          "Electromagnetic Induction": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=26155s",
+          "Alternating Current": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=27195s",
+          "Ray Optics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=31339s",
+          "Semiconductors": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=36360s",
+          "Simple Harmonic Motion": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=12350s",
+          "COM & Collision": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=4136s",
+          "EM Waves": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=30690s",
+          "Thermal Properties & Heat Transfer": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=14045s",
+          "Wave Motion": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=16630s",
+          "Wave Optics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=28386s",
+          "Fluid Mechanics": "https://www.youtube.com/watch?v=UI8Sb7dgSGo&t=10110s"
+        };
+
+        Object.keys(SYLLABUS).forEach((subjKey) => {
+          DEFAULT_BASE_LINKS[subjKey] = {};
+          const subjLabel = SYLLABUS[subjKey].label;
+          SYLLABUS[subjKey].blocks.forEach((blk) => {
+            blk.chapters.forEach((chap) => {
+              DEFAULT_BASE_LINKS[subjKey][chap] = {};
+              if (subjKey === "chemistry" || subjKey === "maths") {
+                if (CHAPTER_PLAYLIST_LINKS[subjKey] && CHAPTER_PLAYLIST_LINKS[subjKey][chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap].chapter = CHAPTER_PLAYLIST_LINKS[subjKey][chap];
+                } else {
+                  DEFAULT_BASE_LINKS[subjKey][chap].chapter = subjKey === "maths"
+                    ? "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs"
+                    : "https://www.canvasclasses.in/the-crucible";
+                }
+                return;
+              }
+              DEFAULT_YEARS.forEach((yr) => {
+                if (subjKey === "physics" && yr === "2019" && PHYSICS_2019_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2019_CHAPTER_LINKS[chap];
+                } else if (subjKey === "physics" && yr === "2020" && PHYSICS_2020_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2020_CHAPTER_LINKS[chap];
+                } else if (subjKey === "physics" && yr === "2022" && PHYSICS_2022_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2022_CHAPTER_LINKS[chap];
+                } else if (subjKey === "physics" && yr === "2023" && PHYSICS_2023_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2023_CHAPTER_LINKS[chap];
+                } else if (subjKey === "physics" && yr === "2024" && PHYSICS_2024_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2024_CHAPTER_LINKS[chap];
+                } else if (subjKey === "physics" && yr === "2025" && PHYSICS_2025_CHAPTER_LINKS[chap]) {
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = PHYSICS_2025_CHAPTER_LINKS[chap];
+                } else {
+                  const q = encodeURIComponent(`JEE Main ${yr} ${subjLabel} ${chap} PYQs`);
+                  DEFAULT_BASE_LINKS[subjKey][chap][yr] = `https://www.youtube.com/results?search_query=${q}`;
+                }
+              });
+            });
+          });
+        });
+        Object.keys(SUBJECT_OTHER_RESOURCES).forEach((subjKey) => {
+          SUBJECT_OTHER_RESOURCES[subjKey].forEach((res) => {
+            DEFAULT_BASE_LINKS[subjKey][res.label] = {
+              resource: res.url
+            };
+          });
+        });
+      })();
+
+      function createInitialState() {
+        return {
+          activeSubject: "physics",
+          completed: {},
+          customLinks: {},
+          jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
+          extraYears: [],
+          customChapters: {
+            physics: {},
+            chemistry: {},
+            maths: {}
+          }
+        };
+      }
+
+      let state = loadState();
+      let activeEditContext = null; // { subject, chapter, year }
+      let addMode = "chapter";
+
+      function loadState() {
+        try {
+          const raw =
+            (typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY)) ||
+            (typeof localStorage !== "undefined" && localStorage.getItem(BACKUP_STORAGE_KEY)) ||
+            (typeof sessionStorage !== "undefined" && sessionStorage.getItem(STORAGE_KEY));
+          if (!raw) return memoryFallbackState ? structuredClone(memoryFallbackState) : createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return {
+            activeSubject: SYLLABUS[parsed.activeSubject] ? parsed.activeSubject : "physics",
+            completed: parsed.completed && typeof parsed.completed === "object" ? { ...parsed.completed } : {},
+            customLinks: parsed.customLinks && typeof parsed.customLinks === "object" ? { ...parsed.customLinks } : {},
+            jsonOverrides: parsed.jsonOverrides && typeof parsed.jsonOverrides === "object" ? structuredClone(parsed.jsonOverrides) : base.jsonOverrides,
+            extraYears: Array.isArray(parsed.extraYears) ? parsed.extraYears.map(String) : [],
+            customChapters: {
+              physics: (parsed.customChapters && parsed.customChapters.physics) ? structuredClone(parsed.customChapters.physics) : {},
+              chemistry: (parsed.customChapters && parsed.customChapters.chemistry) ? structuredClone(parsed.customChapters.chemistry) : {},
+              maths: (parsed.customChapters && parsed.customChapters.maths) ? structuredClone(parsed.customChapters.maths) : {}
+            },
+            removedChapters: {
+              physics: (parsed.removedChapters && parsed.removedChapters.physics) ? structuredClone(parsed.removedChapters.physics) : {},
+              chemistry: (parsed.removedChapters && parsed.removedChapters.chemistry) ? structuredClone(parsed.removedChapters.chemistry) : {},
+              maths: (parsed.removedChapters && parsed.removedChapters.maths) ? structuredClone(parsed.removedChapters.maths) : {}
+            }
+          };
+        } catch (err) {
+          return memoryFallbackState ? structuredClone(memoryFallbackState) : createInitialState();
+        }
+      }
+
+      function createInitialState() {
+        return {
+          activeSubject: "physics",
+          completed: {},
+          customLinks: {},
+          jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
+          extraYears: [],
+          customChapters: {
+            physics: {},
+            chemistry: {},
+            maths: {}
+          },
+          removedChapters: {
+            physics: {},
+            chemistry: {},
+            maths: {}
+          }
+        };
+      }
+
+      function saveState(reason = "") {
+        try {
+          memoryFallbackState = structuredClone(state);
+          const serialized = JSON.stringify({
+            activeSubject: state.activeSubject,
+            completed: state.completed,
+            customLinks: state.customLinks,
+            jsonOverrides: state.jsonOverrides,
+            extraYears: state.extraYears,
+            customChapters: state.customChapters,
+            removedChapters: state.removedChapters,
+            savedAt: Date.now()
+          });
+          if (typeof localStorage !== "undefined") {
+            localStorage.setItem(STORAGE_KEY, serialized);
+            localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+          }
+          if (typeof sessionStorage !== "undefined") {
+            sessionStorage.setItem(STORAGE_KEY, serialized);
+          }
+        } catch (err) {
+          if (reason !== "silent") {
+            showToast("Storage limit reached — kept in active memory.");
+          }
+        }
+      }
+
+      function cellKey(subject, chapter, year) {
+        return `${subject}::${chapter}::${year}`;
+      }
+
+      function getYears() {
+        return [...DEFAULT_YEARS, ...state.extraYears];
+      }
+
+      function getColumnsForSubject(subject) {
+        if (subject === "chemistry") {
+          return [...CHEMISTRY_MILESTONE_COLS];
+        }
+        if (subject === "maths") {
+          return [...MATHS_MILESTONE_COLS];
+        }
+        return getYears();
+      }
+
+      function getSubjectBlocks(subject) {
+        const subjData = SYLLABUS[subject];
+        if (!subjData) return [];
+        const customMap = (state.customChapters && state.customChapters[subject]) || {};
+        const removedMap = (state.removedChapters && state.removedChapters[subject]) || {};
+
+        return subjData.blocks.map((blk) => {
+          const removedSet = new Set(Array.isArray(removedMap[blk.name]) ? removedMap[blk.name] : []);
+          const baseChapters = blk.chapters.filter((ch) => !removedSet.has(ch));
+          const extraChapters = Array.isArray(customMap[blk.name])
+            ? customMap[blk.name].filter((ch) => !removedSet.has(ch))
+            : [];
+          return {
+            name: blk.name,
+            theme: blk.theme,
+            chapters: [...baseChapters, ...extraChapters]
+          };
+        });
+      }
+
+      function removeChapterFromBlock(subject, blockName, chapterName) {
+        state.customChapters[subject] = state.customChapters[subject] || {};
+        state.removedChapters[subject] = state.removedChapters[subject] || {};
+
+        const customList = Array.isArray(state.customChapters[subject][blockName])
+          ? state.customChapters[subject][blockName]
+          : [];
+        const customIdx = customList.indexOf(chapterName);
+        if (customIdx !== -1) {
+          customList.splice(customIdx, 1);
+          state.customChapters[subject][blockName] = customList;
+        } else {
+          state.removedChapters[subject][blockName] = state.removedChapters[subject][blockName] || [];
+          if (!state.removedChapters[subject][blockName].includes(chapterName)) {
+            state.removedChapters[subject][blockName].push(chapterName);
+          }
+        }
+
+        getYears().forEach((yr) => {
+          const k = cellKey(subject, chapterName, yr);
+          delete state.completed[k];
+          delete state.customLinks[k];
+        });
+
+        saveState("silent");
+        renderGrid();
+        showToast(`Removed "${chapterName}"`);
+      }
+
+      function getDefaultLink(subject, chapter, year) {
+        const overrideSubj = state.jsonOverrides && state.jsonOverrides[subject];
+        if (overrideSubj && overrideSubj[chapter] && overrideSubj[chapter][year]) {
+          return overrideSubj[chapter][year];
+        }
+        const baseSubj = DEFAULT_BASE_LINKS[subject];
+        if (baseSubj && baseSubj[chapter] && baseSubj[chapter][year]) {
+          return baseSubj[chapter][year];
+        }
+        if (year === "resource" && SUBJECT_OTHER_RESOURCES[subject]) {
+          const foundRes = SUBJECT_OTHER_RESOURCES[subject].find((r) => r.label === chapter);
+          if (foundRes) return foundRes.url;
+        }
+        if ((subject === "chemistry" || subject === "maths") && year === "chapter") {
+          if (CHAPTER_PLAYLIST_LINKS[subject] && CHAPTER_PLAYLIST_LINKS[subject][chapter]) {
+            return CHAPTER_PLAYLIST_LINKS[subject][chapter];
+          }
+          return subject === "maths"
+            ? "https://www.canvasclasses.in/the-crucible/banks/jee-main-top-1000-pyqs"
+            : "https://www.canvasclasses.in/the-crucible";
+        }
+        const q = encodeURIComponent(`JEE Main ${year} ${SYLLABUS[subject].label} ${chapter} PYQs`);
+        return `https://www.youtube.com/results?search_query=${q}`;
+      }
+
+      function getEffectiveLink(subject, chapter, year) {
+        const key = cellKey(subject, chapter, year);
+        if (state.customLinks[key]) {
+          return { url: state.customLinks[key], isCustom: true };
+        }
+        return { url: getDefaultLink(subject, chapter, year), isCustom: false };
+      }
+
+      function stripTimestampFromUrl(rawUrl) {
+        try {
+          const parsed = new URL(rawUrl);
+          parsed.searchParams.delete("t");
+          parsed.searchParams.delete("start");
+          return parsed.toString();
+        } catch {
+          return String(rawUrl || "").replace(/([?&])(t|start)=\d+s?/gi, "").replace(/[?&]$/, "");
+        }
+      }
+
+      function getYearHeaderLink(subject, year) {
+        if (subject === "physics" && String(year) === "2019") {
+          return "https://www.youtube.com/playlist?list=PLjvx7xqdpePJRzfnLS6MKTkQ_rEdSR6Y8";
+        }
+        const kinLink = getEffectiveLink(subject, "Kinematics", year);
+        if (kinLink && isSafeUrl(kinLink.url)) {
+          return stripTimestampFromUrl(kinLink.url);
+        }
+        return null;
+      }
+
+      function isSafeUrl(url) {
+        try {
+          const parsed = new URL(url.trim());
+          return parsed.protocol === "https:" || parsed.protocol === "http:";
+        } catch {
+          return false;
+        }
+      }
+
+      // Celebratory Multi-Particle Sparkle Burst Around Ticked Checkboxes
+      function spawnSparkles(targetEl, intensity = 1) {
+        if (!targetEl || typeof targetEl.getBoundingClientRect !== "function") return;
+        const rect = targetEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        // Expanding ring
+        const ring = document.createElement("span");
+        ring.className = "sparkle-ring";
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        document.body.appendChild(ring);
+        ring.addEventListener("animationend", () => ring.remove(), { once: true });
+
+        const palette = ["#34d399", "#a78bfa", "#60a5fa", "#fcd34d", "#f472b6"];
+
+        // Radial sparkle dots
+        const dotCount = Math.round(10 * intensity);
+        for (let i = 0; i < dotCount; i += 1) {
+          const angle = (Math.PI * 2 * i) / dotCount + (Math.random() - 0.5) * 0.25;
+          const dist = (14 + Math.random() * 14) * (intensity > 1 ? 1.45 : 1);
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+
+          const dot = document.createElement("span");
+          dot.className = "sparkle-dot";
+          dot.style.left = `${cx}px`;
+          dot.style.top = `${cy}px`;
+          dot.style.backgroundColor = palette[i % palette.length];
+          dot.style.boxShadow = `0 0 8px ${palette[i % palette.length]}`;
+          dot.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+          dot.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+          document.body.appendChild(dot);
+          dot.addEventListener("animationend", () => dot.remove(), { once: true });
+        }
+
+        // Rotating 4-point star sparkles
+        const starCount = Math.round(4 * intensity);
+        for (let s = 0; s < starCount; s += 1) {
+          const angle = ((Math.PI * 2) / starCount) * s + Math.PI / 4;
+          const dist = (16 + Math.random() * 10) * (intensity > 1 ? 1.45 : 1);
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+          const color = palette[(s + 1) % palette.length];
+
+          const star = document.createElement("span");
+          star.className = "sparkle-star";
+          star.style.left = `${cx}px`;
+          star.style.top = `${cy}px`;
+          star.style.color = color;
+          star.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+          star.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+          star.innerHTML = `
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0 L9.9 6.1 L16 8 L9.9 9.9 L8 16 L6.1 9.9 L0 8 L6.1 6.1 Z"></path>
+            </svg>
+          `;
+          document.body.appendChild(star);
+          star.addEventListener("animationend", () => star.remove(), { once: true });
+        }
+      }
+
+      // Soft Synthesized Dopamine Chime (Web Audio API - zero external files)
+      let audioCtx = null;
+      function playDopamineChime(tier = "step") {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const notes = tier === "block"
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : tier === "chapter"
+              ? [587.33, 739.99, 880]
+              : [659.25, 880];
+
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(tier === "block" ? 0.055 : 0.038, now + idx * 0.055 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.26);
+          });
+        } catch (_) {
+          // Ignore audio restrictions if user hasn't interacted
+        }
+      }
+
+      const STEP_QUOTES = [
+        { icon: "⚡", text: "You're getting closer — don't stop now!" },
+        { icon: "🔥", text: "+4 marks locked in! Keep that momentum!" },
+        { icon: "🚀", text: "One step closer to your dream IIT/NIT seat!" },
+        { icon: "💎", text: "Consistency beats intensity — stay locked in!" },
+        { icon: "🎯", text: "Sharp focus! Every PYQ puts you ahead of thousands!" },
+        { icon: "✨", text: "Unstoppable pace! Keep stacking wins!" }
+      ];
+
+      const CHAPTER_QUOTES = [
+        { icon: "🏆", text: "Chapter mastered! You're getting closer, don't stop!" },
+        { icon: "👑", text: "Full chapter cleared! That's ranker energy!" },
+        { icon: "💥", text: "Boom! Another chapter down — keep rolling!" }
+      ];
+
+      const BLOCK_QUOTES = [
+        { icon: "🔥", text: "CONQUERED! You're getting closer — don't stop now!" },
+        { icon: "🚀", text: "100% CLEARED! Top percentile mindset in action!" },
+        { icon: "🏆", text: "MASTERED! Massive leap toward JEE Main!" }
+      ];
+
+      let activeBubbleEl = null;
+
+      function triggerDopamineBubble(targetEl, tier, contextLabel = "") {
+        if (!targetEl || typeof targetEl.getBoundingClientRect !== "function") return;
+        if (activeBubbleEl) {
+          activeBubbleEl.remove();
+          activeBubbleEl = null;
+        }
+
+        const rect = targetEl.getBoundingClientRect();
+        const cx = Math.min(Math.max(rect.left + rect.width / 2, 165), window.innerWidth - 165);
+        const cy = Math.max(rect.top - 10, 56);
+
+        let pool = STEP_QUOTES;
+        if (tier === "block") pool = BLOCK_QUOTES;
+        else if (tier === "chapter") pool = CHAPTER_QUOTES;
+
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const prefix = tier === "block" && contextLabel ? `${contextLabel} ` : "";
+
+        const bubble = document.createElement("div");
+        bubble.className = `dopamine-bubble${tier === "block" ? " block-celebration" : ""}`;
+        bubble.style.left = `${cx}px`;
+        bubble.style.top = `${cy}px`;
+        bubble.innerHTML = `
+          <span class="dopamine-bubble-icon">${pick.icon}</span>
+          <span>${prefix}${pick.text}</span>
+        `;
+
+        document.body.appendChild(bubble);
+        activeBubbleEl = bubble;
+        bubble.addEventListener("animationend", () => {
+          if (activeBubbleEl === bubble) activeBubbleEl = null;
+          bubble.remove();
+        }, { once: true });
+      }
+
+      function pulseProgressBar() {
+        if (progressFill) {
+          progressFill.classList.remove("pulse-boost");
+          void progressFill.offsetWidth;
+          progressFill.classList.add("pulse-boost");
+        }
+      }
+
+      function isChapterCompleted(subject, chap, cols) {
+        if (subject === "chemistry") {
+          return Boolean(state.completed[cellKey(subject, chap, "Done")]);
+        }
+        if (subject === "maths") {
+          return Boolean(state.completed[cellKey(subject, chap, "100%")]);
+        }
+        return cols.length > 0 && cols.every((yr) => Boolean(state.completed[cellKey(subject, chap, yr)]));
+      }
+
+      function isBlockCompleted(subject, blk, cols) {
+        return blk.chapters.length > 0 && blk.chapters.every((chap) => isChapterCompleted(subject, chap, cols));
+      }
+
+      // DOM Elements
+      const tabs = Array.from(document.querySelectorAll(".subject-tab"));
+      const tabSlider = document.getElementById("tabSlider");
+      const progressCounts = document.getElementById("progressCounts");
+      const progressFill = document.getElementById("progressFill");
+      const progressPercent = document.getElementById("progressPercent");
+      const spreadsheetCard = document.getElementById("spreadsheetCard");
+      const otherResourcesBar = document.getElementById("otherResourcesBar");
+      const otherResourcesList = document.getElementById("otherResourcesList");
+      const pyqThead = document.getElementById("pyqThead");
+      const pyqTbody = document.getElementById("pyqTbody");
+      const toastBanner = document.getElementById("toastBanner");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastBanner) return;
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, 2100);
+      }
+
+      function positionTabSlider() {
+        const activeTab = tabs.find((t) => t.dataset.subject === state.activeSubject) || tabs[0];
+        if (!activeTab || !tabSlider) return;
+        tabSlider.style.width = `${activeTab.offsetWidth}px`;
+        tabSlider.style.transform = `translateX(${activeTab.offsetLeft - 2.5}px)`;
+      }
+
+      function highlightColumn(colIdx, active) {
+        const idxStr = String(colIdx);
+        pyqThead.querySelectorAll(`th.year-th[data-col-idx="${idxStr}"]`).forEach((th) => {
+          th.classList.toggle("col-highlighted", active);
+        });
+        pyqTbody.querySelectorAll(`td.year-td[data-col-idx="${idxStr}"]`).forEach((td) => {
+          td.classList.toggle("col-highlighted", active);
+        });
+      }
+
+      function updateProgress() {
+        const subject = state.activeSubject;
+        const isChem = subject === "chemistry";
+        const isMaths = subject === "maths";
+        const isMilestoneSubject = isChem || isMaths;
+        const finalMilestoneCol = isChem ? "Done" : "100%";
+        const blocks = getSubjectBlocks(subject);
+        const cols = getColumnsForSubject(subject);
+
+        let totalCount = 0;
+        let doneCount = 0;
+
+        blocks.forEach((blk) => {
+          blk.chapters.forEach((chap) => {
+            if (isMilestoneSubject) {
+              totalCount += 1;
+              if (state.completed[cellKey(subject, chap, finalMilestoneCol)]) {
+                doneCount += 1;
+              }
+            } else {
+              cols.forEach((yr) => {
+                totalCount += 1;
+                if (state.completed[cellKey(subject, chap, yr)]) {
+                  doneCount += 1;
+                }
+              });
+            }
+
+            const rowEl = Array.from(pyqTbody.querySelectorAll("tr.chapter-tr")).find(
+              (r) => r.dataset.chapter === chap
+            );
+            if (rowEl) {
+              const labelEl = rowEl.querySelector(".chapter-label-inner");
+              const rowCompleted = isChapterCompleted(subject, chap, cols);
+              if (labelEl) {
+                labelEl.classList.toggle("chapter-completed-text", rowCompleted);
+              }
+            }
+          });
+
+          const blockCompleted = isBlockCompleted(subject, blk, cols);
+          const blockCellEl = Array.from(pyqTbody.querySelectorAll("td.block-td")).find(
+            (td) => td.dataset.blockName === blk.name
+          );
+          if (blockCellEl) {
+            blockCellEl.classList.toggle("block-mastered", blockCompleted);
+          }
+        });
+
+        const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+        if (progressCounts) progressCounts.textContent = `${doneCount} / ${totalCount}`;
+        if (progressFill) progressFill.style.width = `${pct}%`;
+        if (progressPercent) progressPercent.textContent = `${pct}%`;
+      }
+
+      function updateOtherResourcesBar(subject) {
+        if (!otherResourcesList) return;
+        const resources = SUBJECT_OTHER_RESOURCES[subject] || [];
+        otherResourcesList.innerHTML = "";
+
+        resources.forEach((res) => {
+          const info = getEffectiveLink(subject, res.label, "resource");
+
+          const pill = document.createElement("div");
+          pill.className = `other-resource-pill${info.isCustom ? " custom-override" : ""}`;
+
+          const link = document.createElement("a");
+          link.href = isSafeUrl(info.url) ? info.url : res.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "other-resource-link";
+          link.title = info.isCustom
+            ? `Open custom link: ${info.url}`
+            : `Open ${res.label}: ${info.url}`;
+          link.innerHTML = `
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>${res.label}</span>
+          `;
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "other-resource-edit";
+          editBtn.title = `Change link for ${res.label}`;
+          editBtn.setAttribute("aria-label", `Change link for ${res.label}`);
+          editBtn.innerHTML = `
+            <svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>
+          `;
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openCellLinkModal(subject, res.label, "resource");
+          });
+
+          pill.appendChild(link);
+          pill.appendChild(editBtn);
+          otherResourcesList.appendChild(pill);
+        });
+      }
+
+      function renderGrid() {
+        const subject = state.activeSubject;
+        const isChem = subject === "chemistry";
+        const isMaths = subject === "maths";
+        const isMilestoneSubject = isChem || isMaths;
+        const hasOtherResources = (SUBJECT_OTHER_RESOURCES[subject] || []).length > 0;
+        if (spreadsheetCard) {
+          spreadsheetCard.classList.toggle("has-footer", hasOtherResources);
+        }
+        if (otherResourcesBar) {
+          otherResourcesBar.classList.toggle("hidden", !hasOtherResources);
+          if (hasOtherResources) {
+            updateOtherResourcesBar(subject);
+          }
+        }
+        const blocks = getSubjectBlocks(subject);
+        const years = getColumnsForSubject(subject);
+
+        // Render Table Header
+        pyqThead.innerHTML = "";
+
+        const topRow = document.createElement("tr");
+        const cornerTh = document.createElement("th");
+        cornerTh.className = "corner-th";
+        cornerTh.rowSpan = 2;
+        cornerTh.scope = "col";
+        cornerTh.setAttribute("aria-label", "Block");
+
+        const chaptersTh = document.createElement("th");
+        chaptersTh.className = "chapters-th";
+        chaptersTh.rowSpan = 2;
+        chaptersTh.scope = "col";
+        chaptersTh.textContent = "Chapters";
+
+        topRow.appendChild(cornerTh);
+        topRow.appendChild(chaptersTh);
+
+        if (isMilestoneSubject) {
+          const chemLinkTh = document.createElement("th");
+          chemLinkTh.className = "chem-link-th";
+          chemLinkTh.rowSpan = 2;
+          chemLinkTh.scope = "col";
+          chemLinkTh.textContent = "Link";
+          topRow.appendChild(chemLinkTh);
+        }
+
+        const mergedPyqTh = document.createElement("th");
+        mergedPyqTh.className = "top-pyqs-th";
+        mergedPyqTh.colSpan = Math.max(years.length, 1);
+        mergedPyqTh.scope = "colgroup";
+        mergedPyqTh.textContent = isMilestoneSubject ? "Chapter Progress" : "Top JEE PYQs";
+
+        topRow.appendChild(mergedPyqTh);
+
+        const yearRow = document.createElement("tr");
+        years.forEach((yr, colIdx) => {
+          const yTh = document.createElement("th");
+          yTh.className = "year-th";
+          yTh.scope = "col";
+          yTh.dataset.colIdx = String(colIdx);
+          yTh.dataset.year = yr;
+
+          const yearUrl = isMilestoneSubject ? null : getYearHeaderLink(subject, yr);
+          if (yearUrl && isSafeUrl(yearUrl)) {
+            const yrLink = document.createElement("a");
+            yrLink.className = "year-header-link";
+            yrLink.href = yearUrl;
+            yrLink.target = "_blank";
+            yrLink.rel = "noopener noreferrer";
+            yrLink.textContent = yr;
+            yrLink.title = `Open ${yr} full PYQ video/playlist`;
+            yrLink.addEventListener("click", (e) => e.stopPropagation());
+            yTh.appendChild(yrLink);
+          } else {
+            yTh.textContent = yr;
+          }
+
+          yTh.addEventListener("mouseenter", () => highlightColumn(colIdx, true));
+          yTh.addEventListener("mouseleave", () => highlightColumn(colIdx, false));
+          yearRow.appendChild(yTh);
+        });
+
+        pyqThead.appendChild(topRow);
+        pyqThead.appendChild(yearRow);
+
+        // Render Table Body
+        pyqTbody.innerHTML = "";
+        let globalRowIndex = 0;
+
+        blocks.forEach((blk, blkIdx) => {
+          const theme = BLOCK_THEMES[blk.theme] || BLOCK_THEMES.lavender;
+          const isLastBlock = blkIdx === blocks.length - 1;
+          const chapterCount = blk.chapters.length;
+
+          blk.chapters.forEach((chap, chapIdx) => {
+            const tr = document.createElement("tr");
+            tr.className = "chapter-tr";
+            tr.dataset.chapter = chap;
+            if (chapIdx === blk.chapters.length - 1 && !isLastBlock) {
+              tr.classList.add("block-boundary");
+            }
+            tr.style.animationDelay = `${Math.min(globalRowIndex * 12, 260)}ms`;
+            globalRowIndex += 1;
+
+            // Merged Block Cell on First Chapter of Each Block
+            if (chapIdx === 0) {
+              const blockTd = document.createElement("td");
+              blockTd.className = "block-td";
+              blockTd.dataset.blockName = blk.name;
+              if (isLastBlock) {
+                blockTd.classList.add("last-block-cell");
+              }
+              blockTd.rowSpan = Math.max(chapterCount, 1);
+              blockTd.style.backgroundColor = theme.blockBg;
+              blockTd.style.color = theme.textColor;
+
+              const pill = document.createElement("span");
+              pill.className = "block-inset-pill";
+              pill.style.backgroundColor = theme.pillColor;
+              pill.style.boxShadow = theme.pillGlow;
+
+              const labelSpan = document.createElement("span");
+              labelSpan.className = "block-vertical-text";
+              labelSpan.textContent = blk.name;
+
+              blockTd.appendChild(pill);
+              blockTd.appendChild(labelSpan);
+              tr.appendChild(blockTd);
+            }
+
+            // Chapter Name Cell + Small Delete Button
+            const chapTd = document.createElement("td");
+            chapTd.className = "chapter-td";
+            chapTd.style.backgroundColor = theme.chapterBg;
+            chapTd.title = chap;
+
+            const chapContent = document.createElement("div");
+            chapContent.className = "chapter-cell-content";
+
+            const chapInner = document.createElement("span");
+            chapInner.className = "chapter-label-inner";
+            const chapterUrl = isMilestoneSubject
+              ? getEffectiveLink(subject, chap, "chapter").url
+              : (CHAPTER_PLAYLIST_LINKS[subject] && CHAPTER_PLAYLIST_LINKS[subject][chap]);
+            if (chapterUrl && isSafeUrl(chapterUrl)) {
+              const chapLink = document.createElement("a");
+              chapLink.className = "chapter-link";
+              chapLink.href = chapterUrl;
+              chapLink.target = "_blank";
+              chapLink.rel = "noopener noreferrer";
+              chapLink.textContent = chap;
+              chapLink.title = `Open ${chap} playlist`;
+              chapLink.addEventListener("click", (e) => e.stopPropagation());
+              chapInner.appendChild(chapLink);
+            } else {
+              chapInner.textContent = chap;
+            }
+
+            const deleteChapBtn = document.createElement("button");
+            deleteChapBtn.type = "button";
+            deleteChapBtn.className = "chapter-delete-btn";
+            deleteChapBtn.title = `Remove ${chap}`;
+            deleteChapBtn.setAttribute("aria-label", `Remove ${chap}`);
+            deleteChapBtn.innerHTML = `
+              <svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            `;
+            deleteChapBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              removeChapterFromBlock(subject, blk.name, chap);
+            });
+
+            chapContent.appendChild(chapInner);
+            chapContent.appendChild(deleteChapBtn);
+            chapTd.appendChild(chapContent);
+            tr.appendChild(chapTd);
+
+            // Dedicated Small Link Column Right After Chapter Name for Chemistry & Maths
+            if (isMilestoneSubject) {
+              const chemLinkTd = document.createElement("td");
+              chemLinkTd.className = "chem-link-td";
+
+              const chemLinkInfo = getEffectiveLink(subject, chap, "chapter");
+              const splitWrap = document.createElement("div");
+              splitWrap.className = `link-split-btn has-link${chemLinkInfo.isCustom ? " custom-override" : ""}`;
+              splitWrap.addEventListener("click", (e) => {
+                e.stopPropagation();
+              });
+
+              const openBtn = document.createElement("button");
+              openBtn.type = "button";
+              openBtn.className = "link-open-part";
+              openBtn.title = chemLinkInfo.isCustom
+                ? `Open custom link: ${chemLinkInfo.url}`
+                : `Open chapter link: ${chemLinkInfo.url}`;
+              openBtn.setAttribute("aria-label", `Open ${chap} link`);
+              openBtn.innerHTML = `
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              `;
+
+              openBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const latest = getEffectiveLink(subject, chap, "chapter");
+                if (isSafeUrl(latest.url)) {
+                  window.open(latest.url, "_blank", "noopener,noreferrer");
+                } else {
+                  openCellLinkModal(subject, chap, "chapter");
+                }
+              });
+
+              const changeBtn = document.createElement("button");
+              changeBtn.type = "button";
+              changeBtn.className = "link-change-part";
+              changeBtn.title = `Change link for ${chap}`;
+              changeBtn.setAttribute("aria-label", `Change ${chap} link`);
+              changeBtn.innerHTML = `
+                <svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                </svg>
+              `;
+
+              changeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openCellLinkModal(subject, chap, "chapter");
+              });
+
+              splitWrap.appendChild(openBtn);
+              splitWrap.appendChild(changeBtn);
+              chemLinkTd.appendChild(splitWrap);
+              tr.appendChild(chemLinkTd);
+            }
+
+            // Year / Milestone Intersection Cells
+            years.forEach((yr, colIdx) => {
+              const yearTd = document.createElement("td");
+              yearTd.className = "year-td";
+              yearTd.dataset.colIdx = String(colIdx);
+
+              const key = cellKey(subject, chap, yr);
+              const isDone = Boolean(state.completed[key]);
+              if (isDone) {
+                yearTd.classList.add("cell-done");
+              }
+
+              yearTd.addEventListener("mouseenter", () => highlightColumn(colIdx, true));
+              yearTd.addEventListener("mouseleave", () => highlightColumn(colIdx, false));
+
+              const cellBox = document.createElement("div");
+              cellBox.className = "cell-box";
+
+              // Helper to toggle completion state for this cell
+              const toggleCellCompletion = () => {
+                const nextState = !state.completed[key];
+                const wasBlockDone = isBlockCompleted(subject, blk, years);
+                const wasChapDone = isChapterCompleted(subject, chap, years);
+
+                if (nextState) {
+                  state.completed[key] = true;
+                  checkBtn.classList.add("checked");
+                  checkBtn.setAttribute("aria-checked", "true");
+                  yearTd.classList.add("cell-done");
+                } else {
+                  delete state.completed[key];
+                  checkBtn.classList.remove("checked");
+                  checkBtn.setAttribute("aria-checked", "false");
+                  yearTd.classList.remove("cell-done");
+                }
+                saveState("silent");
+                updateProgress();
+
+                if (nextState) {
+                  pulseProgressBar();
+                  const nowBlockDone = isBlockCompleted(subject, blk, years);
+                  const nowChapDone = isChapterCompleted(subject, chap, years);
+
+                  if (!wasBlockDone && nowBlockDone) {
+                    spawnSparkles(checkBtn, 2.2);
+                    playDopamineChime("block");
+                    triggerDopamineBubble(checkBtn, "block", `${blk.name}`);
+                    showToast(`🏆 ${blk.name} 100% Complete! Keep going!`);
+                  } else if (!wasChapDone && nowChapDone) {
+                    spawnSparkles(checkBtn, 1.5);
+                    playDopamineChime("chapter");
+                    triggerDopamineBubble(checkBtn, "chapter");
+                    showToast(`✨ Chapter Done: ${chap}`);
+                  } else {
+                    spawnSparkles(checkBtn, 1);
+                    playDopamineChime("step");
+                    triggerDopamineBubble(checkBtn, "step");
+                  }
+                } else {
+                  showToast(`Unchecked: ${chap} (${yr})`);
+                }
+              };
+
+              // Completion Checkbox Button
+              const checkBtn = document.createElement("button");
+              checkBtn.type = "button";
+              checkBtn.className = `pyq-checkbox${isDone ? " checked" : ""}`;
+              checkBtn.setAttribute("role", "checkbox");
+              checkBtn.setAttribute("aria-checked", String(isDone));
+              checkBtn.setAttribute("aria-label", `${chap} ${yr} completed`);
+              checkBtn.innerHTML = `
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline>
+                </svg>
+              `;
+
+              checkBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleCellCompletion();
+              });
+
+              cellBox.appendChild(checkBtn);
+
+              if (!isMilestoneSubject) {
+                // Combined Split Link + Change Control (for Physics)
+                const linkInfo = getEffectiveLink(subject, chap, yr);
+                const splitWrap = document.createElement("div");
+                splitWrap.className = `link-split-btn has-link${linkInfo.isCustom ? " custom-override" : ""}`;
+                splitWrap.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                });
+
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "link-open-part";
+                openBtn.title = linkInfo.isCustom
+                  ? `Open custom link: ${linkInfo.url}`
+                  : `Open PYQ link: ${linkInfo.url}`;
+                openBtn.setAttribute("aria-label", `Open ${chap} ${yr} link`);
+                openBtn.innerHTML = `
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                `;
+
+                openBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  const latest = getEffectiveLink(subject, chap, yr);
+                  if (isSafeUrl(latest.url)) {
+                    window.open(latest.url, "_blank", "noopener,noreferrer");
+                  } else {
+                    openCellLinkModal(subject, chap, yr);
+                  }
+                });
+
+                const changeBtn = document.createElement("button");
+                changeBtn.type = "button";
+                changeBtn.className = "link-change-part";
+                changeBtn.title = `Change link for ${chap} (${yr})`;
+                changeBtn.setAttribute("aria-label", `Change ${chap} ${yr} link`);
+                changeBtn.innerHTML = `
+                  <svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                  </svg>
+                `;
+
+                changeBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  openCellLinkModal(subject, chap, yr);
+                });
+
+                splitWrap.appendChild(openBtn);
+                splitWrap.appendChild(changeBtn);
+                cellBox.appendChild(splitWrap);
+              }
+
+              yearTd.addEventListener("click", (e) => {
+                if (e.target.closest(".link-split-btn, .link-open-part, .link-change-part")) return;
+                if (e.target.closest(".pyq-checkbox")) return;
+                toggleCellCompletion();
+              });
+
+              yearTd.appendChild(cellBox);
+              tr.appendChild(yearTd);
+            });
+
+            pyqTbody.appendChild(tr);
+          });
+        });
+
+        updateProgress();
+      }
+
+      // Subject Tab Switching
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const nextSubject = tab.dataset.subject;
+          if (!nextSubject || nextSubject === state.activeSubject) return;
+
+          state.activeSubject = nextSubject;
+          saveState();
+
+          tabs.forEach((t) => {
+            const isSelected = t.dataset.subject === nextSubject;
+            t.classList.toggle("active", isSelected);
+            t.setAttribute("aria-selected", String(isSelected));
+          });
+          positionTabSlider();
+
+          spreadsheetCard.classList.add("is-switching");
+          setTimeout(() => {
+            renderGrid();
+            spreadsheetCard.classList.remove("is-switching");
+          }, 90);
+        });
+      });
+
+      // Single Cell Link Modal Controls
+      const cellLinkModal = document.getElementById("cellLinkModal");
+      const cellLinkTitle = document.getElementById("cellLinkTitle");
+      const cellLinkSubtitle = document.getElementById("cellLinkSubtitle");
+      const cellLinkInput = document.getElementById("cellLinkInput");
+      const cellDefaultHint = document.getElementById("cellDefaultHint");
+
+      function openCellLinkModal(subject, chapter, year) {
+        activeEditContext = { subject, chapter, year };
+        const info = getEffectiveLink(subject, chapter, year);
+        const defUrl = getDefaultLink(subject, chapter, year);
+
+        cellLinkTitle.textContent = year === "resource"
+          ? "Edit Resource Link"
+          : (year === "chapter" ? "Edit Chapter Link" : `Edit PYQ Link — ${year}`);
+        cellLinkSubtitle.textContent = `${SYLLABUS[subject].label} · ${chapter}`;
+        cellLinkInput.value = info.url;
+        cellDefaultHint.textContent = `Default: ${defUrl}`;
+        cellLinkModal.classList.add("open");
+        setTimeout(() => cellLinkInput.focus(), 40);
+      }
+
+      function closeCellLinkModal() {
+        cellLinkModal.classList.remove("open");
+        activeEditContext = null;
+      }
+
+      document.getElementById("closeCellLinkModal").addEventListener("click", closeCellLinkModal);
+      document.getElementById("cancelCellLinkBtn").addEventListener("click", closeCellLinkModal);
+      cellLinkModal.addEventListener("click", (e) => {
+        if (e.target === cellLinkModal) closeCellLinkModal();
+      });
+
+      document.getElementById("saveCellLinkBtn").addEventListener("click", () => {
+        if (!activeEditContext) return;
+        const { subject, chapter, year } = activeEditContext;
+        const val = cellLinkInput.value.trim();
+        if (!val) {
+          delete state.customLinks[cellKey(subject, chapter, year)];
+          saveState();
+          closeCellLinkModal();
+          renderGrid();
+          showToast("Cleared & saved link change");
+          return;
+        }
+        if (!isSafeUrl(val)) {
+          showToast("Enter a valid http:// or https:// URL");
+          return;
+        }
+        state.customLinks[cellKey(subject, chapter, year)] = val;
+        saveState();
+        closeCellLinkModal();
+        renderGrid();
+        showToast(`Saved link in localStorage for ${chapter} (${year})`);
+      });
+
+      document.getElementById("resetCellLinkBtn").addEventListener("click", () => {
+        if (!activeEditContext) return;
+        const { subject, chapter, year } = activeEditContext;
+        delete state.customLinks[cellKey(subject, chapter, year)];
+        saveState();
+        closeCellLinkModal();
+        renderGrid();
+        showToast("Reset to default base link");
+      });
+
+      // Base Links JSON Modal Controls
+      const jsonLinksModal = document.getElementById("jsonLinksModal");
+      const jsonEditorTextarea = document.getElementById("jsonEditorTextarea");
+      const jsonStatusMsg = document.getElementById("jsonStatusMsg");
+      const jsonFileInput = document.getElementById("jsonFileInput");
+
+      function buildExportJsonPayload() {
+        const payload = {
+          physics: {},
+          chemistry: {},
+          maths: {}
+        };
+
+        Object.keys(payload).forEach((subj) => {
+          const validKeys = subj === "physics"
+            ? new Set([...getYears(), "resource"])
+            : new Set(["chapter", "resource"]);
+
+          const chaptersMap = DEFAULT_BASE_LINKS[subj] || {};
+          Object.keys(chaptersMap).forEach((chap) => {
+            const entry = {};
+            Object.entries(chaptersMap[chap] || {}).forEach(([k, url]) => {
+              if (validKeys.has(k) && isSafeUrl(url)) {
+                entry[k] = url;
+              }
+            });
+            if (Object.keys(entry).length > 0) {
+              payload[subj][chap] = entry;
+            }
+          });
+
+          const ovSubj = state.jsonOverrides && state.jsonOverrides[subj];
+          if (ovSubj && typeof ovSubj === "object") {
+            Object.keys(ovSubj).forEach((chap) => {
+              const entry = payload[subj][chap] || {};
+              Object.entries(ovSubj[chap] || {}).forEach(([k, url]) => {
+                if (validKeys.has(k) && isSafeUrl(url)) {
+                  entry[k] = url;
+                }
+              });
+              if (Object.keys(entry).length > 0) {
+                payload[subj][chap] = entry;
+              }
+            });
+          }
+
+          Object.entries(state.customLinks || {}).forEach(([ck, url]) => {
+            const parts = ck.split("::");
+            if (parts.length === 3 && parts[0] === subj && validKeys.has(parts[2]) && isSafeUrl(url)) {
+              const [, chap, slot] = parts;
+              payload[subj][chap] = payload[subj][chap] || {};
+              payload[subj][chap][slot] = url;
+            }
+          });
+        });
+
+        return payload;
+      }
+
+      document.getElementById("openJsonModalBtn").addEventListener("click", () => {
+        jsonStatusMsg.textContent = "";
+        jsonEditorTextarea.value = JSON.stringify(buildExportJsonPayload(), null, 2);
+        jsonLinksModal.classList.add("open");
+      });
+
+      function closeJsonModal() {
+        jsonLinksModal.classList.remove("open");
+      }
+
+      document.getElementById("closeJsonModal").addEventListener("click", closeJsonModal);
+      document.getElementById("cancelJsonModalBtn").addEventListener("click", closeJsonModal);
+      jsonLinksModal.addEventListener("click", (e) => {
+        if (e.target === jsonLinksModal) closeJsonModal();
+      });
+
+      document.getElementById("loadDefaultsBtn").addEventListener("click", () => {
+        state.jsonOverrides = {};
+        state.customLinks = {};
+        saveState();
+        jsonEditorTextarea.value = JSON.stringify(buildExportJsonPayload(), null, 2);
+        jsonStatusMsg.textContent = "Loaded clean default links.";
+        renderGrid();
+      });
+
+      document.getElementById("copyJsonBtn").addEventListener("click", () => {
+        jsonEditorTextarea.select();
+        document.execCommand("copy");
+        jsonStatusMsg.textContent = "Copied JSON to clipboard.";
+        showToast("Copied JSON links");
+      });
+
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([jsonEditorTextarea.value || JSON.stringify(buildExportJsonPayload(), null, 2)], {
+          type: "application/json"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "jee-pyq-base-links.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        jsonStatusMsg.textContent = "Downloaded jee-pyq-base-links.json";
+      });
+
+      jsonFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          jsonEditorTextarea.value = String(reader.result || "");
+          jsonStatusMsg.textContent = `Loaded "${file.name}". Click "Apply JSON Links" to save.`;
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("applyJsonBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(jsonEditorTextarea.value);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            jsonStatusMsg.textContent = "JSON root must be an object.";
+            return;
+          }
+
+          // Support either nested { physics: { [chapter]: { [year]: url } } } or flat "physics|Chapter|2023": url
+          const normalized = { physics: {}, chemistry: {}, maths: {} };
+          let appliedCount = 0;
+
+          Object.entries(parsed).forEach(([k1, v1]) => {
+            if (typeof v1 === "string" && isSafeUrl(v1)) {
+              const parts = k1.split("|");
+              if (parts.length === 3 && normalized[parts[0]]) {
+                const [subj, chap, yr] = parts;
+                const validKeys = subj === "physics"
+                  ? new Set([...getYears(), "resource"])
+                  : new Set(["chapter", "resource"]);
+                if (validKeys.has(yr)) {
+                  normalized[subj][chap] = normalized[subj][chap] || {};
+                  normalized[subj][chap][yr] = v1.trim();
+                  appliedCount += 1;
+                }
+              }
+            } else if (v1 && typeof v1 === "object" && normalized[k1]) {
+              const validKeys = k1 === "physics"
+                ? new Set([...getYears(), "resource"])
+                : new Set(["chapter", "resource"]);
+              Object.entries(v1).forEach(([chap, yrMap]) => {
+                if (yrMap && typeof yrMap === "object") {
+                  const cleanChapterMap = {};
+                  Object.entries(yrMap).forEach(([yr, url]) => {
+                    if (validKeys.has(String(yr)) && typeof url === "string" && isSafeUrl(url)) {
+                      cleanChapterMap[String(yr)] = url.trim();
+                      appliedCount += 1;
+                    }
+                  });
+                  if (Object.keys(cleanChapterMap).length > 0) {
+                    normalized[k1][chap] = cleanChapterMap;
+                  }
+                }
+              });
+            }
+          });
+
+          state.jsonOverrides = normalized;
+          state.customLinks = {};
+          saveState();
+          closeJsonModal();
+          renderGrid();
+          showToast(`Applied ${appliedCount} clean JSON link(s)`);
+        } catch (err) {
+          jsonStatusMsg.textContent = `Invalid JSON: ${err.message}`;
+        }
+      });
+
+      // Add Chapter or Year Modal Controls
+      const addItemModal = document.getElementById("addItemModal");
+      const modeChapterBtn = document.getElementById("modeChapterBtn");
+      const modeYearBtn = document.getElementById("modeYearBtn");
+      const addChapterForm = document.getElementById("addChapterForm");
+      const addYearForm = document.getElementById("addYearForm");
+      const newChapterBlockSelect = document.getElementById("newChapterBlockSelect");
+      const newChapterNameInput = document.getElementById("newChapterNameInput");
+      const newYearInput = document.getElementById("newYearInput");
+      const addModalError = document.getElementById("addModalError");
+
+      function setAddMode(mode) {
+        addMode = mode;
+        addModalError.textContent = "";
+        if (mode === "chapter") {
+          modeChapterBtn.classList.add("primary-add");
+          modeYearBtn.classList.remove("primary-add");
+          addChapterForm.classList.remove("hidden");
+          addYearForm.classList.add("hidden");
+        } else {
+          modeYearBtn.classList.add("primary-add");
+          modeChapterBtn.classList.remove("primary-add");
+          addYearForm.classList.remove("hidden");
+          addChapterForm.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("openAddModalBtn").addEventListener("click", () => {
+        const blocks = SYLLABUS[state.activeSubject].blocks;
+        newChapterBlockSelect.innerHTML = "";
+        blocks.forEach((b) => {
+          const opt = document.createElement("option");
+          opt.value = b.name;
+          opt.textContent = `${SYLLABUS[state.activeSubject].label} — ${b.name}`;
+          newChapterBlockSelect.appendChild(opt);
+        });
+        newChapterNameInput.value = "";
+        newYearInput.value = "";
+        setAddMode("chapter");
+        addItemModal.classList.add("open");
+      });
+
+      function closeAddModal() {
+        addItemModal.classList.remove("open");
+      }
+
+      modeChapterBtn.addEventListener("click", () => setAddMode("chapter"));
+      modeYearBtn.addEventListener("click", () => setAddMode("year"));
+      document.getElementById("closeAddModal").addEventListener("click", closeAddModal);
+      document.getElementById("cancelAddModalBtn").addEventListener("click", closeAddModal);
+      addItemModal.addEventListener("click", (e) => {
+        if (e.target === addItemModal) closeAddModal();
+      });
+
+      document.getElementById("confirmAddBtn").addEventListener("click", () => {
+        addModalError.textContent = "";
+        if (addMode === "chapter") {
+          const chapName = newChapterNameInput.value.trim();
+          const blkName = newChapterBlockSelect.value;
+          if (!chapName) {
+            addModalError.textContent = "Please enter a chapter name.";
+            return;
+          }
+          state.customChapters[state.activeSubject] = state.customChapters[state.activeSubject] || {};
+          state.customChapters[state.activeSubject][blkName] = state.customChapters[state.activeSubject][blkName] || [];
+          state.customChapters[state.activeSubject][blkName].push(chapName);
+          if (state.removedChapters[state.activeSubject] && Array.isArray(state.removedChapters[state.activeSubject][blkName])) {
+            state.removedChapters[state.activeSubject][blkName] = state.removedChapters[state.activeSubject][blkName].filter(
+              (item) => item !== chapName
+            );
+          }
+          saveState();
+          closeAddModal();
+          renderGrid();
+          showToast(`Added "${chapName}" to ${blkName}`);
+        } else {
+          const yr = newYearInput.value.trim();
+          if (!yr) {
+            addModalError.textContent = "Please enter a year label.";
+            return;
+          }
+          if (getYears().includes(yr)) {
+            addModalError.textContent = `Year "${yr}" is already in the table.`;
+            return;
+          }
+          state.extraYears.push(yr);
+          saveState();
+          closeAddModal();
+          renderGrid();
+          showToast(`Added ${yr} PYQ column`);
+        }
+      });
+
+      // Escape Key Closes Open Modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeCellLinkModal();
+          closeJsonModal();
+          closeAddModal();
+          resetConfirmPopover.classList.remove("open");
+        }
+      });
+
+      // Corner Reset Button & Popover Logic
+      const cornerResetBtn = document.getElementById("cornerResetBtn");
+      const resetConfirmPopover = document.getElementById("resetConfirmPopover");
+      const confirmTrackerResetBtn = document.getElementById("confirmTrackerResetBtn");
+      const cancelTrackerResetBtn = document.getElementById("cancelTrackerResetBtn");
+
+      cornerResetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetConfirmPopover.classList.toggle("open");
+      });
+
+      cancelTrackerResetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetConfirmPopover.classList.remove("open");
+      });
+
+      confirmTrackerResetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetConfirmPopover.classList.remove("open");
+        const preservedSubject = state.activeSubject;
+        state = createInitialState();
+        state.activeSubject = preservedSubject;
+        memoryFallbackState = structuredClone(state);
+        try {
+          if (typeof localStorage !== "undefined") {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(BACKUP_STORAGE_KEY);
+          }
+          if (typeof sessionStorage !== "undefined") {
+            sessionStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (_) {
+          // Ignore storage removal restrictions
+        }
+        saveState("silent");
+        positionTabSlider();
+        renderGrid();
+        showToast("Tracker reset to defaults");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#cornerResetWrap")) {
+          resetConfirmPopover.classList.remove("open");
+        }
+      });
+
+      // Flush State on Tab Hide / Unload & Sync Across Tabs
+      window.addEventListener("beforeunload", () => saveState("silent"));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveState("silent");
+      });
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY && e.newValue) {
+          state = loadState();
+          renderGrid();
+        }
+      });
+
+      // Keep Active Subject Tab Slider Aligned on Resize
+      window.addEventListener("resize", positionTabSlider);
+
+      // Initial Boot
+      saveState("silent");
+      positionTabSlider();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
