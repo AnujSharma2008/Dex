@@ -1019,10 +1019,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       height: 100%;
+      min-height: 24px;
       width: 100%;
-      padding: 0 6px;
+      padding: 0 5px;
       position: relative;
     }
 
@@ -1096,6 +1097,101 @@
     .link-change-part:hover {
       background: rgba(167, 139, 250, 0.24);
       color: #f5d0fe;
+    }
+
+    /* Per-Cell Drop & Recover Controls */
+    td.year-td.cell-dropped {
+      background-color: rgba(148, 163, 184, 0.045) !important;
+      cursor: default;
+    }
+
+    .cell-drop-btn {
+      position: static;
+      width: 15px;
+      height: 15px;
+      min-width: 15px;
+      margin-left: 1px;
+      border-radius: 4.5px;
+      border: 1px solid transparent;
+      background: rgba(15, 14, 26, 0.65);
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    td.year-td:hover .cell-drop-btn,
+    td.year-td:focus-within .cell-drop-btn {
+      opacity: 0.85;
+      pointer-events: auto;
+    }
+
+    .cell-drop-btn:hover {
+      opacity: 1 !important;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.38);
+      transform: scale(1.06);
+    }
+
+    .cell-dropped-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 19px;
+      padding: 0 5px 0 7px;
+      margin: 0 auto;
+      border-radius: 6px;
+      border: 1px dashed rgba(148, 163, 184, 0.34);
+      background: rgba(30, 41, 59, 0.52);
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      animation: droppedPillIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes droppedPillIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .cell-recover-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: rgba(139, 92, 246, 0.16);
+      color: #c4b5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.18s ease;
+    }
+
+    .cell-recover-btn:hover {
+      background: rgba(139, 92, 246, 0.34);
+      border-color: rgba(196, 181, 253, 0.65);
+      color: #ffffff;
+      transform: rotate(-35deg) scale(1.08);
     }
 
     /* Completion Checkbox */
@@ -2409,6 +2505,7 @@
           starredOnly: false,
           starredChapters: {},
           completed: {},
+          dropped: {},
           customLinks: {},
           jsonOverrides: structuredClone(CUSTOM_JSON_OVERRIDES),
           popupTextOverrides: null,
@@ -2444,6 +2541,7 @@
             starredOnly: Boolean(parsed.starredOnly),
             starredChapters: parsed.starredChapters && typeof parsed.starredChapters === "object" ? { ...parsed.starredChapters } : {},
             completed: parsed.completed && typeof parsed.completed === "object" ? { ...parsed.completed } : {},
+            dropped: parsed.dropped && typeof parsed.dropped === "object" ? structuredClone(parsed.dropped) : {},
             customLinks: parsed.customLinks && typeof parsed.customLinks === "object" ? { ...parsed.customLinks } : {},
             jsonOverrides: parsed.jsonOverrides && typeof parsed.jsonOverrides === "object" ? structuredClone(parsed.jsonOverrides) : base.jsonOverrides,
             popupTextOverrides: parsed.popupTextOverrides && typeof parsed.popupTextOverrides === "object" ? structuredClone(parsed.popupTextOverrides) : null,
@@ -2472,6 +2570,7 @@
             starredOnly: state.starredOnly,
             starredChapters: state.starredChapters,
             completed: state.completed,
+            dropped: state.dropped,
             customLinks: state.customLinks,
             jsonOverrides: state.jsonOverrides,
             popupTextOverrides: state.popupTextOverrides,
@@ -2536,6 +2635,33 @@
         return `${subject}::${chapter}::${year}`;
       }
 
+      function isCellDropped(subject, chapter, year) {
+        return Boolean(
+          state.dropped &&
+          state.dropped[subject] &&
+          state.dropped[subject][chapter] &&
+          state.dropped[subject][chapter][year]
+        );
+      }
+
+      function setCellDropped(subject, chapter, year, shouldDrop) {
+        state.dropped = state.dropped || {};
+        if (shouldDrop) {
+          state.dropped[subject] = state.dropped[subject] || {};
+          state.dropped[subject][chapter] = state.dropped[subject][chapter] || {};
+          state.dropped[subject][chapter][year] = true;
+          delete state.completed[cellKey(subject, chapter, year)];
+        } else if (state.dropped[subject] && state.dropped[subject][chapter]) {
+          delete state.dropped[subject][chapter][year];
+          if (Object.keys(state.dropped[subject][chapter]).length === 0) {
+            delete state.dropped[subject][chapter];
+          }
+          if (Object.keys(state.dropped[subject]).length === 0) {
+            delete state.dropped[subject];
+          }
+        }
+      }
+
       function getYears() {
         return [...DEFAULT_YEARS, ...state.extraYears];
       }
@@ -2592,6 +2718,7 @@
           const k = cellKey(subject, chapterName, yr);
           delete state.completed[k];
           delete state.customLinks[k];
+          setCellDropped(subject, chapterName, yr, false);
         });
 
         saveState("silent");
@@ -2837,17 +2964,33 @@
       }
 
       function isChapterCompleted(subject, chap, cols) {
-        if (subject === "chemistry") {
+        const activeCols = cols.filter((col) => !isCellDropped(subject, chap, col));
+        if (activeCols.length === 0) return false;
+        if (subject === "chemistry" && activeCols.includes("Done")) {
           return Boolean(state.completed[cellKey(subject, chap, "Done")]);
         }
-        if (subject === "maths") {
+        if (subject === "maths" && activeCols.includes("100%")) {
           return Boolean(state.completed[cellKey(subject, chap, "100%")]);
         }
-        return cols.length > 0 && cols.every((yr) => Boolean(state.completed[cellKey(subject, chap, yr)]));
+        return activeCols.every((col) => Boolean(state.completed[cellKey(subject, chap, col)]));
       }
 
       function isBlockCompleted(subject, blk, cols) {
-        return blk.chapters.length > 0 && blk.chapters.every((chap) => isChapterCompleted(subject, chap, cols));
+        const activeChapters = blk.chapters.filter((chap) =>
+          cols.some((col) => !isCellDropped(subject, chap, col))
+        );
+        return (
+          activeChapters.length > 0 &&
+          activeChapters.every((chap) => isChapterCompleted(subject, chap, cols))
+        );
+      }
+
+      function isColumnCompletedForChapters(subject, chapters, colName) {
+        const activeChapters = chapters.filter((chap) => !isCellDropped(subject, chap, colName));
+        return (
+          activeChapters.length > 0 &&
+          activeChapters.every((chap) => Boolean(state.completed[cellKey(subject, chap, colName)]))
+        );
       }
 
       // DOM Elements
@@ -2893,9 +3036,6 @@
 
       function updateProgress() {
         const subject = state.activeSubject;
-        const isChem = subject === "chemistry";
-        const isMaths = subject === "maths";
-        const isMilestoneSubject = isChem || isMaths;
         const blocks = getSubjectBlocks(subject);
         const cols = getColumnsForSubject(subject);
 
@@ -2903,17 +3043,14 @@
         const yearAllBlocksDone = {};
         cols.forEach((colName) => {
           const allChaptersForCol = blocks.flatMap((blk) => blk.chapters);
-          yearAllChaptersDone[colName] =
-            allChaptersForCol.length > 0 &&
-            allChaptersForCol.every((chap) => Boolean(state.completed[cellKey(subject, chap, colName)]));
+          yearAllChaptersDone[colName] = isColumnCompletedForChapters(subject, allChaptersForCol, colName);
 
+          const blocksWithActiveCol = blocks.filter((blk) =>
+            blk.chapters.some((chap) => !isCellDropped(subject, chap, colName))
+          );
           yearAllBlocksDone[colName] =
-            blocks.length > 0 &&
-            blocks.every(
-              (blk) =>
-                blk.chapters.length > 0 &&
-                blk.chapters.every((chap) => Boolean(state.completed[cellKey(subject, chap, colName)]))
-            );
+            blocksWithActiveCol.length > 0 &&
+            blocksWithActiveCol.every((blk) => isColumnCompletedForChapters(subject, blk.chapters, colName));
         });
 
         let totalCount = 0;
@@ -2933,6 +3070,7 @@
               completedChapters += 1;
             }
             cols.forEach((yr) => {
+              if (isCellDropped(subject, chap, yr)) return;
               totalCount += 1;
               if (state.completed[cellKey(subject, chap, yr)]) {
                 doneCount += 1;
@@ -3316,12 +3454,15 @@
 
             years.forEach((yr, colIdx) => {
               const yearTd = document.createElement("td");
-              yearTd.className = "year-td";
+              yearTd.className = "year-td check-cell";
               yearTd.dataset.colIdx = String(colIdx);
 
               const key = cellKey(subject, chap, yr);
-              const isDone = Boolean(state.completed[key]);
-              if (isDone) {
+              const dropped = isCellDropped(subject, chap, yr);
+              const isDone = !dropped && Boolean(state.completed[key]);
+              if (dropped) {
+                yearTd.classList.add("cell-dropped");
+              } else if (isDone) {
                 yearTd.classList.add("cell-done");
               }
 
@@ -3331,13 +3472,46 @@
               const cellBox = document.createElement("div");
               cellBox.className = "cell-box";
 
+              if (dropped) {
+                const droppedPill = document.createElement("div");
+                droppedPill.className = "cell-dropped-pill";
+                droppedPill.title = `${chap} (${yr}) marked as Dropped`;
+
+                const droppedLabel = document.createElement("span");
+                droppedLabel.textContent = "Dropped";
+
+                const recoverBtn = document.createElement("button");
+                recoverBtn.type = "button";
+                recoverBtn.className = "cell-recover-btn";
+                recoverBtn.title = `Recover ${chap} (${yr})`;
+                recoverBtn.setAttribute("aria-label", `Recover ${chap} (${yr})`);
+                recoverBtn.innerHTML = `
+                  <svg width="8.5" height="8.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                `;
+                recoverBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  setCellDropped(subject, chap, yr, false);
+                  saveState("silent");
+                  renderGrid();
+                  showToast(`↺ Recovered ${chap} (${yr})`);
+                });
+
+                droppedPill.appendChild(droppedLabel);
+                droppedPill.appendChild(recoverBtn);
+                cellBox.appendChild(droppedPill);
+                yearTd.appendChild(cellBox);
+                tr.appendChild(yearTd);
+                return;
+              }
+
               const toggleCellCompletion = () => {
                 const nextState = !state.completed[key];
                 const wasBlockDone = isBlockCompleted(subject, blk, years);
                 const wasChapDone = isChapterCompleted(subject, chap, years);
-                const wasColBlockDone =
-                  blk.chapters.length > 0 &&
-                  blk.chapters.every((c) => Boolean(state.completed[cellKey(subject, c, yr)]));
+                const wasColBlockDone = isColumnCompletedForChapters(subject, blk.chapters, yr);
 
                 if (nextState) {
                   state.completed[key] = true;
@@ -3357,9 +3531,7 @@
                   pulseProgressBar();
                   const nowBlockDone = isBlockCompleted(subject, blk, years);
                   const nowChapDone = isChapterCompleted(subject, chap, years);
-                  const nowColBlockDone =
-                    blk.chapters.length > 0 &&
-                    blk.chapters.every((c) => Boolean(state.completed[cellKey(subject, c, yr)]));
+                  const nowColBlockDone = isColumnCompletedForChapters(subject, blk.chapters, yr);
 
                   if ((!wasBlockDone && nowBlockDone) || (!wasColBlockDone && nowColBlockDone)) {
                     spawnSparkles(checkBtn, 2.2);
@@ -3453,8 +3625,58 @@
                 cellBox.appendChild(splitWrap);
               }
 
+              const dropBtn = document.createElement("button");
+              dropBtn.type = "button";
+              dropBtn.className = "cell-drop-btn";
+              dropBtn.title = `Drop ${yr} for ${chap}`;
+              dropBtn.setAttribute("aria-label", `Drop ${yr} for ${chap}`);
+              dropBtn.innerHTML = `
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              `;
+              dropBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const wasBlockDone = isBlockCompleted(subject, blk, years);
+                const wasChapDone = isChapterCompleted(subject, chap, years);
+                const wasColBlockDone = isColumnCompletedForChapters(subject, blk.chapters, yr);
+
+                setCellDropped(subject, chap, yr, true);
+                saveState("silent");
+                renderGrid();
+
+                const nowBlockDone = isBlockCompleted(subject, blk, years);
+                const nowChapDone = isChapterCompleted(subject, chap, years);
+                const nowColBlockDone = isColumnCompletedForChapters(subject, blk.chapters, yr);
+
+                const updatedRow = Array.from(pyqTbody.querySelectorAll("tr.chapter-tr")).find(
+                  (r) => r.dataset.chapter === chap
+                );
+                const anchorEl = updatedRow ? updatedRow.querySelectorAll("td.year-td")[colIdx] : null;
+
+                if ((!wasBlockDone && nowBlockDone) || (!wasColBlockDone && nowColBlockDone)) {
+                  if (anchorEl) {
+                    spawnSparkles(anchorEl, 2.2);
+                    triggerDopamineBubble(anchorEl, "block", `${blk.name} · ${yr}`);
+                  }
+                  playDopamineChime("block");
+                  showToast(`🏆 ${blk.name} (${yr}) Complete! Keep going!`);
+                } else if (!wasChapDone && nowChapDone) {
+                  if (anchorEl) {
+                    spawnSparkles(anchorEl, 1.5);
+                    triggerDopamineBubble(anchorEl, "chapter");
+                  }
+                  playDopamineChime("chapter");
+                  showToast(`✨ Chapter Done: ${chap}`);
+                } else {
+                  showToast(`Dropped ${yr} for "${chap}"`);
+                }
+              });
+
+              cellBox.appendChild(dropBtn);
+
               yearTd.addEventListener("click", (e) => {
-                if (e.target.closest(".link-split-btn, .link-open-part, .link-change-part")) return;
+                if (e.target.closest(".link-split-btn, .link-open-part, .link-change-part, .cell-drop-btn, .cell-recover-btn")) return;
                 if (e.target.closest(".pyq-checkbox")) return;
                 toggleCellCompletion();
               });
