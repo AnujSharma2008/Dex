@@ -27,7 +27,7 @@
 
   <style>
     :root {
-      --bg-canvas: #0b0a12;
+      --bg-canvas: transparent;
       --bg-elevated: #11101b;
       --bg-surface: #141321;
       --border-hairline: rgba(255, 255, 255, 0.065);
@@ -49,7 +49,8 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      background-color: var(--bg-canvas);
+      background: transparent !important;
+      background-color: transparent !important;
       color: var(--text-primary);
       overflow: visible;
       -webkit-font-smoothing: antialiased;
@@ -83,17 +84,9 @@
       background: transparent;
     }
 
-    /* Ambient Midnight + Muted Violet/Blue Radial Glow */
+    /* Ambient Backdrop Cleared for Full Transparency */
     .ambient-backdrop {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 72% 38% at 50% -4%, rgba(124, 58, 237, 0.17), transparent 72%),
-        radial-gradient(ellipse 46% 30% at 82% 8%, rgba(59, 130, 246, 0.11), transparent 70%),
-        radial-gradient(ellipse 42% 28% at 18% 12%, rgba(167, 139, 250, 0.09), transparent 70%),
-        linear-gradient(180deg, #0c0b14 0%, #0b0a12 55%, #09080f 100%);
+      display: none;
     }
 
     /* Main Centered Container with Generous Side Margins */
@@ -384,40 +377,63 @@
     .action-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      padding: 5px 11px;
+      height: 30px;
+      padding: 0 11px;
       border-radius: 9px;
       font-size: 11.5px;
       font-weight: 500;
+      line-height: 1;
       color: #e2e8f0;
       background: rgba(20, 19, 34, 0.92);
       border: 1px solid rgba(167, 139, 250, 0.22);
       cursor: pointer;
-      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.75);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .action-btn:hover {
-      border-color: rgba(196, 181, 253, 0.48);
-      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(196, 181, 253, 0.52);
+      background: rgba(139, 92, 246, 0.16);
       color: #ffffff;
+      box-shadow:
+        0 8px 20px -10px rgba(0, 0, 0, 0.8),
+        0 0 14px rgba(139, 92, 246, 0.18);
       transform: translateY(-1px);
     }
 
     .action-btn:active {
       transform: translateY(0) scale(0.98);
+      box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.75);
     }
 
     .action-btn.primary-add {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.26), rgba(59, 130, 246, 0.22));
-      border-color: rgba(167, 139, 250, 0.42);
-      color: #f3e8ff;
+      background: rgba(20, 19, 34, 0.92);
+      border-color: rgba(167, 139, 250, 0.28);
+      color: #ede9fe;
     }
 
     .action-btn.primary-add:hover {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.38), rgba(59, 130, 246, 0.32));
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.25);
+      border-color: rgba(196, 181, 253, 0.52);
+      background: rgba(139, 92, 246, 0.16);
+      color: #ffffff;
+      box-shadow:
+        0 8px 20px -10px rgba(0, 0, 0, 0.8),
+        0 0 14px rgba(139, 92, 246, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .action-btn.primary-add:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.75);
     }
 
     .action-btn.filter-active {
@@ -1308,19 +1324,50 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .popup-icon-input {
-      width: 54px !important;
+      width: 48px !important;
+      height: 30px;
       text-align: center;
-      padding: 7px 6px !important;
+      padding: 0 6px !important;
+      border-radius: 9px !important;
       font-size: 13px !important;
+      flex-shrink: 0;
     }
 
     .popup-text-input {
-      flex: 1 1 200px;
-      min-width: 160px;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 30px;
+      padding: 0 11px !important;
+      border-radius: 9px !important;
+      font-size: 12px !important;
+    }
+
+    #addPopupTextBtn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    #addPopupTextBtn:hover {
+      border-color: rgba(196, 181, 253, 0.52);
+      background: rgba(139, 92, 246, 0.16);
+      color: #ffffff;
+      box-shadow:
+        0 8px 20px -10px rgba(0, 0, 0, 0.8),
+        0 0 14px rgba(139, 92, 246, 0.18);
+      transform: translateY(-1px);
+    }
+
+    #addPopupTextBtn:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 4px 12px -8px rgba(0, 0, 0, 0.75);
     }
 
     .popup-items-list {
@@ -1757,7 +1804,13 @@
         <div class="popup-add-row">
           <input type="text" id="newPopupIconInput" class="field-input popup-icon-input" value="🔥" maxlength="4" aria-label="Pop-up icon or emoji" />
           <input type="text" id="newPopupTextInput" class="field-input popup-text-input" placeholder="Type a pop-up message to add..." />
-          <button type="button" id="addPopupTextBtn" class="action-btn primary-add">+ Add</button>
+          <button type="button" id="addPopupTextBtn" class="action-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            <span>Add</span>
+          </button>
         </div>
 
         <div id="popupItemsList" class="popup-items-list"></div>
