@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Mountain Roadmap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #070b14;
+      color: #f8fafc;
+    }
+
+    /* Ultra-thin grey horizontal scrollbar with transparent track */
+    #viewport::-webkit-scrollbar {
+      height: 6px;
+      width: 0px;
+    }
+    #viewport::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #viewport::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    #viewport::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+    #viewport {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+      cursor: grab;
+    }
+    #viewport.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    /* Subtle dark frosted glass controls */
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Clean white checkpoint card popping against the night mountains */
+    .checkpoint-card {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 228px;
+      min-height: 60px;
+      padding: 6px 12px 6px 6px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.58), 0 0 20px rgba(251, 191, 36, 0.14);
+      cursor: pointer;
+      user-select: none;
+      transform: translate(-50%, -100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      z-index: 20;
+    }
+
+    .checkpoint-card.card-below {
+      transform: translate(-50%, 0);
+    }
+
+    .checkpoint-card:hover {
+      transform: translate(-50%, calc(-100% - 6px)) scale(1.04);
+      box-shadow: 0 22px 40px -6px rgba(0, 0, 0, 0.72), 0 0 28px rgba(251, 191, 36, 0.38);
+      border-color: #fbbf24;
+      z-index: 40;
+    }
+
+    .checkpoint-card.card-below:hover {
+      transform: translate(-50%, 6px) scale(1.04);
+    }
+
+    .checkpoint-card:hover {
+      transform: translate(-50%, calc(-100% - 5px)) scale(1.035);
+      box-shadow: 0 20px 36px -6px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.32);
+      border-color: #38bdf8;
+      z-index: 40;
+    }
+
+    /* Twinkling stars */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.95; }
+    }
+    .star-twinkle-1 { animation: twinkle 3.2s ease-in-out infinite; }
+    .star-twinkle-2 { animation: twinkle 4.5s ease-in-out infinite 0.9s; }
+    .star-twinkle-3 { animation: twinkle 5.1s ease-in-out infinite 1.7s; }
+
+    /* Summit pin glow */
+    @keyframes summitPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85)); }
+      50% { filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.95)); }
+    }
+    .summit-glow {
+      animation: summitPulse 3s ease-in-out infinite;
+    }
+
+    /* Tent campfire glow */
+    @keyframes tentGlow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.72; }
+    }
+    .tent-glow {
+      animation: tentGlow 2.6s ease-in-out infinite;
+    }
+
+    /* Modal pop-in animation */
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Rain overlay canvas */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    #rain-canvas.active {
+      opacity: 1;
+    }
+
+    /* Smooth transitions for time-based sky changes */
+    #stars-layer, #moon-group, #nebula-group {
+      transition: opacity 1.2s ease;
+    }
+
+    /* Drifting clouds animation */
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(110px); }
+    }
+    .cloud-drift-1 { animation: cloudDrift 34s ease-in-out infinite; }
+    .cloud-drift-2 { animation: cloudDrift 46s ease-in-out infinite reverse; }
+    .cloud-drift-3 { animation: cloudDrift 52s ease-in-out infinite 2s; }
+    .cloud-drift-4 { animation: cloudDrift 38s ease-in-out infinite reverse 1s; }
+
+    /* Flag waving animation */
+    @keyframes flagWave {
+      0%, 100% { transform: skewY(0deg); }
+      50% { transform: skewY(-5deg); }
+    }
+    .flag-wave {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: flagWave 2.4s ease-in-out infinite;
+    }
+
+    /* Completed checkpoint card styling */
+    .checkpoint-card.is-done {
+      border-color: #10b981;
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.58), 0 0 22px rgba(16, 185, 129, 0.35);
+    }
+    .checkpoint-card.is-done:hover {
+      border-color: #34d399;
+      box-shadow: 0 22px 40px -6px rgba(0, 0, 0, 0.72), 0 0 30px rgba(16, 185, 129, 0.52);
+    }
+
+    /* Small DONE flag badge on card */
+    @keyframes donePop {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .done-badge {
+      animation: donePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Screen Rain Canvas Overlay -->
+  <canvas id="rain-canvas"></canvas>
+
+  <!-- Fixed Top-Left Real-Time Clock & Time Theme Indicator -->
+  <div id="live-clock" class="fixed top-4 left-4 z-50 px-3.5 py-2 rounded-2xl glass-dark flex items-center gap-2.5 select-none">
+    <span id="clock-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.8)]"></span>
+    <div class="leading-tight">
+      <div id="clock-time" class="text-sm font-bold tracking-wide text-slate-100 tabular-nums">--:--:--</div>
+      <div id="clock-phase" class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Night</div>
+    </div>
+  </div>
+
+  <!-- Full-Height Horizontally Scrollable Panoramic Mountain Viewport -->
+  <main id="viewport" class="w-full h-screen overflow-x-auto overflow-y-hidden relative">
+    <div id="scene-wrapper" class="relative h-full" style="width: 4400px;">
+      <!-- Scaled vertically to fit 100vh cleanly -->
+      <div id="scene-inner" class="relative origin-top-left" style="width: 4400px; height: 1000px;">
+        <svg id="mountain-svg" viewBox="0 0 4400 1000" width="4400" height="1000" class="block select-none">
+          <defs>
+            <!-- Deep starry midnight sky gradient -->
+            <linearGradient id="night-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop id="sky-stop-1" offset="0%" stop-color="#060913" />
+              <stop id="sky-stop-2" offset="48%" stop-color="#0f172a" />
+              <stop id="sky-stop-3" offset="100%" stop-color="#172554" />
+            </linearGradient>
+
+            <!-- Faint nebula glow accents -->
+            <radialGradient id="nebula-1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16" />
+              <stop offset="55%" stop-color="#6366f1" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="nebula-2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.14" />
+              <stop offset="60%" stop-color="#1e3a8a" stop-opacity="0.05" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Soft moonlight radial glow -->
+            <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.34" />
+              <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.1" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Soft campfire glow at tent -->
+            <radialGradient id="camp-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.85" />
+              <stop offset="50%" stop-color="#ef4444" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Trail glowing golden/amber-white gradient -->
+            <linearGradient id="trail-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b" />
+              <stop offset="50%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#fef9c3" />
+            </linearGradient>
+
+            <!-- Glow filter for trail -->
+            <filter id="glow-blur" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Subtle moon cloud fill -->
+            <linearGradient id="night-cloud" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#334155" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+
+          <!-- Night Sky Background -->
+          <rect x="0" y="0" width="4400" height="1000" fill="url(#night-sky)" />
+
+          <!-- Faint Nebula Clouds -->
+          <g id="nebula-group">
+            <ellipse cx="1100" cy="240" rx="640" ry="190" fill="url(#nebula-1)" />
+            <ellipse cx="2680" cy="210" rx="720" ry="210" fill="url(#nebula-2)" />
+          </g>
+
+          <!-- Ambient Starfield Layer -->
+          <g id="stars-layer"></g>
+
+          <!-- Crescent Moon / Sun & Soft Glow -->
+          <g id="moon-group" transform="translate(3620, 175)">
+            <circle cx="0" cy="0" r="170" fill="url(#moon-glow)" />
+            <circle id="celestial-body" cx="0" cy="0" r="42" fill="#fef9c3" opacity="0.94" />
+            <circle id="moon-shadow" cx="15" cy="-10" r="38" fill="#0d1526" />
+          </g>
+
+          <!-- Minimalist Night Clouds -->
+          <g fill="url(#night-cloud)">
+            <path class="cloud-drift-1" d="M120 220 Q190 175 280 195 Q350 155 430 190 Q495 180 535 220 Z" />
+            <path class="cloud-drift-2" d="M1040 170 Q1110 135 1195 155 Q1260 120 1340 150 Q1400 145 1435 170 Z" />
+            <path class="cloud-drift-3" d="M2090 215 Q2170 170 2265 190 Q2335 150 2425 185 Q2490 178 2525 215 Z" />
+            <path class="cloud-drift-4" d="M3120 145 Q3195 110 3275 130 Q3340 95 3420 125 Q3480 120 3515 145 Z" />
+          </g>
+
+          <!-- Far Mountain Silhouette Layer -->
+          <path fill="#132238" opacity="0.88"
+            d="M0 1000 L0 790 L440 645 L880 725 L1380 485 L1900 655 L2540 365 L3120 575 L3700 315 L4140 465 L4400 390 L4400 1000 Z" />
+
+          <!-- Midground Main Mountain Range (Dark Slate / Deep Teal / Indigo) -->
+          <path fill="#112b3c"
+            d="M0 1000 L0 930 Q280 855 560 790 L880 700 L1140 620 L1440 465 L1760 635 L2060 680 L2360 495 L2640 355 L2980 585 L3340 520 L3680 370 L4020 185 L4280 420 L4400 500 L4400 1000 Z" />
+
+          <!-- Deep Shaded Ridge Faces -->
+          <path fill="#0b1a2a" opacity="0.84"
+            d="M1440 465 L1760 635 L1640 780 L1320 1000 L1120 1000 L1360 635 Z" />
+          <path fill="#0b1a2a" opacity="0.86"
+            d="M2640 355 L2980 585 L2820 825 L2480 1000 L2280 1000 L2560 570 Z" />
+          <path fill="#071220" opacity="0.9"
+            d="M4020 185 L4280 420 L4400 500 L4400 1000 L3640 1000 L3890 520 Z" />
+
+          <!-- Cool Moonlight Ridge Highlights -->
+          <path fill="#7dd3fc" opacity="0.2"
+            d="M1440 465 L1365 550 L1420 538 L1385 590 L1455 510 Z" />
+          <path fill="#bae6fd" opacity="0.22"
+            d="M2640 355 L2545 455 L2610 440 L2570 505 L2665 415 Z" />
+          <path fill="#fef9c3" opacity="0.24"
+            d="M4020 185 L3885 315 L3970 295 L3920 385 L4055 260 Z" />
+          <path fill="#bae6fd" opacity="0.1"
+            d="M200 885 Q480 815 740 745 Q555 830 375 895 Z" />
+          <path fill="#bae6fd" opacity="0.11"
+            d="M3120 705 Q3400 590 3680 495 Q3540 635 3340 760 Z" />
+
+          <!-- Foreground Rolling Dark Teal / Indigo Hills -->
+          <path fill="#0f2536"
+            d="M0 1000 L0 920 Q440 855 880 900 Q1420 765 1980 850 Q2560 680 3140 795 Q3720 660 4400 755 L4400 1000 Z" />
+          <path fill="#07111d" opacity="0.78"
+            d="M0 1000 L0 955 Q680 910 1360 950 Q2080 830 2840 900 Q3640 785 4400 865 L4400 1000 Z" />
+
+          <!-- Single Smooth Glowing Golden/Amber-White Winding Trail -->
+          <path id="trail-glow" fill="none" stroke="url(#trail-grad)" stroke-width="12" stroke-linecap="round" opacity="0.56" filter="url(#glow-blur)" />
+          <path id="trail-core" fill="none" stroke="#fffbeb" stroke-width="3.6" stroke-linecap="round" opacity="0.96" />
+
+          <!-- Glowing Red Camping Tent at Bottom-Left Base -->
+          <g transform="translate(88, 862)">
+            <circle cx="32" cy="30" r="56" fill="url(#camp-glow)" class="tent-glow" />
+            <ellipse cx="32" cy="40" rx="34" ry="7" fill="#020617" opacity="0.55" />
+            <polygon points="32,2 4,40 60,40" fill="#ef4444" />
+            <polygon points="32,2 32,40 60,40" fill="#b91c1c" />
+            <polygon points="32,16 20,40 44,40" fill="#fef08a" opacity="0.9" />
+            <line x1="32" y1="2" x2="32" y2="16" stroke="#fecaca" stroke-width="1.5" />
+          </g>
+
+          <!-- Dynamic SVG Checkpoint Stems, Numbered Nodes & Flags -->
+          <g id="svg-pins-layer"></g>
+        </svg>
+
+        <!-- Dynamic HTML White Checkpoint Cards Layer -->
+        <div id="cards-layer" class="absolute inset-0 pointer-events-none"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimal Floating Bottom-Left JSON Button -->
+  <button id="json-btn" title="View, Copy, Download or Import JSON"
+    class="fixed bottom-5 left-5 z-50 px-3.5 h-10 rounded-full glass-dark text-xs font-bold tracking-wide text-slate-100 hover:text-amber-200 hover:border-amber-400/40 active:scale-95 flex items-center gap-1.5 transition">
+    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-4-9l-2 12" />
+    </svg>
+    JSON
+  </button>
+
+  <!-- Minimal Floating Bottom Control Pill (Left | Reset | Right) -->
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3 py-2 rounded-full glass-dark">
+    <button id="scroll-left-btn" title="Scroll Left"
+      class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <button id="reset-btn" title="Reset View or Games"
+      class="px-4 h-10 rounded-full text-xs font-bold tracking-wide bg-white/10 hover:bg-rose-500/30 active:scale-95 text-slate-100 hover:text-rose-100 border border-white/15 hover:border-rose-400/40 flex items-center gap-1.5 transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      Reset
+    </button>
+
+    <button id="scroll-right-btn" title="Scroll Right"
+      class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Minimal Floating Bottom-Right Rain Toggle Button -->
+  <button id="rain-btn" title="Toggle Rain Effect"
+    class="fixed bottom-5 right-5 z-50 px-3.5 h-10 rounded-full glass-dark text-xs font-bold tracking-wide text-slate-100 hover:text-sky-200 hover:border-sky-400/40 active:scale-95 flex items-center gap-1.5 transition">
+    <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15zm5 4l-1 3m5-3l-1 3m5-3l-1 3" />
+    </svg>
+    <span id="rain-btn-label">Rain</span>
+  </button>
+
+  <!-- Minimal Floating Edit Popover Modal -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="pop-in w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-900/90">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-badge" class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+          <h2 class="text-sm font-bold">Edit Checkpoint</h2>
+        </div>
+        <button id="modal-close-btn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Live White Card Preview -->
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Live Card Preview</label>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white shadow-lg">
+            <div id="preview-thumb" class="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-bold text-lg">+</div>
+            <div id="preview-text" class="font-semibold leading-snug break-words flex-1">Game Title</div>
+          </div>
+        </div>
+
+        <!-- Game Name Input -->
+        <div>
+          <label for="input-title" class="block text-xs font-semibold text-slate-300 mb-1">Game Name</label>
+          <input id="input-title" type="text" placeholder="Enter game name..."
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30 outline-none transition" />
+        </div>
+
+        <!-- Thumbnail Upload or URL -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-slate-300">Thumbnail Image (Left Side)</label>
+            <button id="clear-img-btn" class="text-[11px] font-semibold text-rose-400 hover:underline">Remove</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-750 text-xs font-semibold text-slate-200 cursor-pointer transition">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4-4 4 4m4-6l4 4m-8-10v12" /></svg>
+              Upload File
+              <input id="input-img-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <input id="input-img-url" type="url" placeholder="Or paste image URL..."
+              class="px-3 py-2 text-xs rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:border-sky-400 outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Text Color Picker & Swatches -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Text Color</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="input-color" type="color" value="#0f172a" class="w-9 h-9 rounded-lg border border-slate-600 bg-slate-800 cursor-pointer p-0.5" />
+            <div class="flex items-center gap-1.5">
+              <button data-swatch="#0f172a" class="swatch-btn w-6 h-6 rounded-full bg-slate-900 border border-white/60 shadow"></button>
+              <button data-swatch="#e11d48" class="swatch-btn w-6 h-6 rounded-full bg-rose-600 border border-white/60 shadow"></button>
+              <button data-swatch="#d97706" class="swatch-btn w-6 h-6 rounded-full bg-amber-600 border border-white/60 shadow"></button>
+              <button data-swatch="#059669" class="swatch-btn w-6 h-6 rounded-full bg-emerald-600 border border-white/60 shadow"></button>
+              <button data-swatch="#2563eb" class="swatch-btn w-6 h-6 rounded-full bg-blue-600 border border-white/60 shadow"></button>
+              <button data-swatch="#7c3aed" class="swatch-btn w-6 h-6 rounded-full bg-violet-600 border border-white/60 shadow"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Font Size Slider -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-size" class="text-xs font-semibold text-slate-300">Font Size</label>
+            <span id="size-readout" class="text-xs font-bold text-sky-300 tabular-nums">12px</span>
+          </div>
+          <input id="input-size" type="range" min="10" max="24" step="1" value="12"
+            class="w-full accent-sky-400 cursor-pointer" />
+        </div>
+
+        <!-- Completion Toggle -->
+        <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 cursor-pointer hover:border-emerald-400/60 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+            <div>
+              <div class="text-xs font-bold text-slate-100">Mark as Done</div>
+              <div class="text-[10px] text-slate-400">Shows a green DONE flag on this checkpoint</div>
+            </div>
+          </div>
+          <input id="input-done" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-800 bg-slate-950/60">
+        <button id="modal-reset-item-btn" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">Reset Style</button>
+        <div class="flex items-center gap-2">
+          <button id="modal-cancel-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">Cancel</button>
+          <button id="modal-save-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-sky-400 to-amber-300 hover:opacity-90 shadow transition">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="pop-in w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-5 text-slate-100 space-y-4">
+      <h3 class="text-sm font-bold">Reset Options</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">Jump back to the start of the trail or restore all 18 default game checkpoints.</p>
+      <div class="flex flex-col gap-2">
+        <button id="confirm-scroll-btn" class="w-full py-2 rounded-xl text-xs font-bold text-slate-950 bg-sky-400 hover:bg-sky-300 transition">
+          Scroll Back to Start
+        </button>
+        <button id="confirm-ok-btn" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition">
+          Restore Default 18 Games
+        </button>
+        <button id="confirm-cancel-btn" class="w-full py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON Data Export / Import Modal -->
+  <div id="json-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="pop-in w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-900/95 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-4-9l-2 12" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold leading-tight">Roadmap JSON Data</h2>
+            <p class="text-[11px] text-slate-400">All 18 games with order, title, text color, font size, and image data.</p>
+          </div>
+        </div>
+        <button id="json-close-btn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-4 flex-1 flex flex-col gap-3 overflow-hidden">
+        <textarea id="json-textarea" spellcheck="false"
+          class="w-full flex-1 min-h-[260px] p-3.5 rounded-xl bg-slate-950 border border-slate-700/80 text-xs font-mono text-sky-200 leading-relaxed focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 outline-none resize-none"></textarea>
+        <p id="json-error" class="hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-slate-800 bg-slate-950/70 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="json-copy-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+            Copy JSON
+          </button>
+          <button id="json-download-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+            Download .json
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer transition">
+            Upload .json
+            <input id="json-upload-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="json-cancel-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">Close</button>
+          <button id="json-apply-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-300 to-sky-400 hover:opacity-90 shadow transition">
+            Apply / Load JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast -->
+  <div id="toast" class="fixed bottom-20 right-5 z-50 px-3.5 py-2 rounded-xl glass-dark text-xs font-semibold text-white opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    // 1. Default 18 Games List
+    const DEFAULT_GAMES = [
+      "Pokémon Scarlet / Violet",
+      "Pokémon Legends: Z-A",
+      "Grand Theft Auto: San Andreas",
+      "Grand Theft Auto V",
+      "Resident Evil Requiem",
+      "Elden Ring",
+      "Devil May Cry 5",
+      "Resident Evil 4",
+      "Minecraft",
+      "Dragon Ball: Sparking! ZERO",
+      "Red Dead Redemption 2",
+      "Resident Evil 2 Remake",
+      "Dragon Ball Xenoverse 2",
+      "Marvel's Spider-Man 2",
+      "It Takes Two",
+      "Smite",
+      "Split Fiction",
+      "Raft"
+    ];
+
+    // 2. Generously Spaced Trail Coordinates (Zero overlap across 4400px width, strictly alternating)
+    const TRAIL_NODES = [
+      { x: 260,  y: 790, stemY: -135 },
+      { x: 485,  y: 725, stemY: 105 },
+      { x: 710,  y: 675, stemY: -145 },
+      { x: 935,  y: 615, stemY: 110 },
+      { x: 1160, y: 545, stemY: -145 },
+      { x: 1385, y: 465, stemY: 120 },  // Peak 1
+      { x: 1610, y: 560, stemY: -150 },
+      { x: 1835, y: 635, stemY: 110 },
+      { x: 2060, y: 615, stemY: -150 },
+      { x: 2285, y: 505, stemY: 115 },
+      { x: 2510, y: 375, stemY: -140 }, // Peak 2
+      { x: 2735, y: 475, stemY: 115 },
+      { x: 2960, y: 545, stemY: -150 },
+      { x: 3185, y: 495, stemY: 115 },
+      { x: 3410, y: 425, stemY: -150 },
+      { x: 3635, y: 345, stemY: 120 },
+      { x: 3860, y: 265, stemY: -140 },
+      { x: 4085, y: 195, stemY: 120 }   // Summit Peak 3
+    ];
+
+    const STORAGE_KEY = "game_mountain_night_v1";
+    let state = loadState();
+    let activeIdx = null;
+    let tempImageData = "";
+
+    function createDefaultState() {
+      return DEFAULT_GAMES.map((title, idx) => ({
+        id: idx,
+        title,
+        image: "",
+        color: "#0f172a",
+        fontSize: 12,
+        completed: false
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 18) return parsed;
+        }
+      } catch (e) {
+        console.warn("Load failed:", e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Storage full — try using an image URL instead.");
+      }
+    }
+
+    // 3. Generate Ambient Twinkling Stars
+    function buildStars() {
+      const layer = document.getElementById("stars-layer");
+      const svgNS = "http://www.w3.org/2000/svg";
+      for (let i = 0; i < 160; i++) {
+        const star = document.createElementNS(svgNS, "circle");
+        const cx = (i * 29.3 * 7) % 4400;
+        const cy = (i * 19.7 * 3) % 480;
+        const r = (i % 5 === 0) ? 2.1 : (i % 3 === 0 ? 1.5 : 1.0);
+        star.setAttribute("cx", cx.toFixed(1));
+        star.setAttribute("cy", cy.toFixed(1));
+        star.setAttribute("r", r);
+        star.setAttribute("fill", i % 7 === 0 ? "#fde68a" : "#e0f2fe");
+        star.setAttribute("opacity", (0.35 + (i % 6) * 0.1).toFixed(2));
+        if (i % 4 === 0) star.setAttribute("class", `star-twinkle-${(i % 3) + 1}`);
+        layer.appendChild(star);
+      }
+    }
+
+    // 4. Build Single Smooth Winding Trail Path
+    function buildTrail() {
+      const pts = [{ x: 148, y: 892 }, ...TRAIL_NODES];
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      document.getElementById("trail-glow").setAttribute("d", d);
+      document.getElementById("trail-core").setAttribute("d", d);
+    }
+
+    // 5. Render Pins, Flags, Stems & Clean White Cards
+    function renderCheckpoints() {
+      const svgLayer = document.getElementById("svg-pins-layer");
+      const cardsLayer = document.getElementById("cards-layer");
+      svgLayer.innerHTML = "";
+      cardsLayer.innerHTML = "";
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      state.forEach((item, idx) => {
+        const node = TRAIL_NODES[idx];
+        const isBelow = node.stemY > 0;
+        const cardY = node.y + node.stemY;
+        const isSummit = idx === 17;
+        const isDone = Boolean(item.completed);
+        const stepNum = String(idx + 1).padStart(2, "0");
+
+        // Delicate vertical stem line connecting node to card
+        const stem = document.createElementNS(svgNS, "line");
+        stem.setAttribute("x1", node.x);
+        stem.setAttribute("y1", isBelow ? node.y + 15 : node.y - 15);
+        stem.setAttribute("x2", node.x);
+        stem.setAttribute("y2", cardY);
+        stem.setAttribute("stroke", isDone ? "rgba(52, 211, 153, 0.85)" : (isSummit ? "rgba(253, 224, 71, 0.78)" : "rgba(226, 232, 240, 0.55)"));
+        stem.setAttribute("stroke-width", "1.75");
+        stem.setAttribute("stroke-dasharray", "4 3");
+        svgLayer.appendChild(stem);
+
+        // Glowing numbered circular checkpoint node + crisp flag
+        const g = document.createElementNS(svgNS, "g");
+        if (isSummit && !isDone) g.setAttribute("class", "summit-glow");
+
+        // Soft outer halo ring
+        const halo = document.createElementNS(svgNS, "circle");
+        halo.setAttribute("cx", node.x);
+        halo.setAttribute("cy", node.y);
+        halo.setAttribute("r", isSummit ? "22" : "18");
+        halo.setAttribute("fill", isDone ? "rgba(16, 185, 129, 0.28)" : (isSummit ? "rgba(253, 224, 71, 0.24)" : "rgba(251, 191, 36, 0.16)"));
+        g.appendChild(halo);
+
+        // Crisp flag anchored behind/above the node
+        const pole = document.createElementNS(svgNS, "line");
+        pole.setAttribute("x1", node.x);
+        pole.setAttribute("y1", node.y - 12);
+        pole.setAttribute("x2", node.x);
+        pole.setAttribute("y2", node.y - 42);
+        pole.setAttribute("stroke", isDone ? "#a7f3d0" : "#fef9c3");
+        pole.setAttribute("stroke-width", "2");
+        g.appendChild(pole);
+
+        if (isDone) {
+          // Small green waving flag saying DONE
+          const flagGroup = document.createElementNS(svgNS, "g");
+          flagGroup.setAttribute("class", "flag-wave");
+          const doneRect = document.createElementNS(svgNS, "rect");
+          doneRect.setAttribute("x", node.x);
+          doneRect.setAttribute("y", node.y - 44);
+          doneRect.setAttribute("width", "36");
+          doneRect.setAttribute("height", "16");
+          doneRect.setAttribute("rx", "4");
+          doneRect.setAttribute("fill", "#10b981");
+          flagGroup.appendChild(doneRect);
+
+          const doneText = document.createElementNS(svgNS, "text");
+          doneText.setAttribute("x", node.x + 18);
+          doneText.setAttribute("y", node.y - 33);
+          doneText.setAttribute("text-anchor", "middle");
+          doneText.setAttribute("fill", "#ffffff");
+          doneText.setAttribute("font-size", "8.5");
+          doneText.setAttribute("font-weight", "800");
+          doneText.setAttribute("letter-spacing", "0.5");
+          doneText.textContent = "DONE";
+          flagGroup.appendChild(doneText);
+          g.appendChild(flagGroup);
+        } else {
+          const flag = document.createElementNS(svgNS, "polygon");
+          flag.setAttribute("class", "flag-wave");
+          flag.setAttribute("points", `${node.x},${node.y - 40} ${node.x + 17},${node.y - 33} ${node.x},${node.y - 26}`);
+          flag.setAttribute("fill", isSummit ? "#f59e0b" : "#ef4444");
+          g.appendChild(flag);
+        }
+
+        // Numbered circle badge right on the trail
+        const pin = document.createElementNS(svgNS, "circle");
+        pin.setAttribute("cx", node.x);
+        pin.setAttribute("cy", node.y);
+        pin.setAttribute("r", isSummit ? "16" : "14");
+        pin.setAttribute("fill", isDone ? "#10b981" : (isSummit ? "#fde047" : "#0f172a"));
+        pin.setAttribute("stroke", isDone ? "#a7f3d0" : (isSummit ? "#ffffff" : "#fbbf24"));
+        pin.setAttribute("stroke-width", "2.4");
+        g.appendChild(pin);
+
+        const numText = document.createElementNS(svgNS, "text");
+        numText.setAttribute("x", node.x);
+        numText.setAttribute("y", node.y + 4);
+        numText.setAttribute("text-anchor", "middle");
+        numText.setAttribute("fill", isDone ? "#ffffff" : (isSummit ? "#0f172a" : "#fef9c3"));
+        numText.setAttribute("font-size", "10.5");
+        numText.setAttribute("font-weight", "800");
+        numText.textContent = isDone ? "✓" : stepNum;
+        g.appendChild(numText);
+
+        svgLayer.appendChild(g);
+
+        // Clean White Rounded Checkpoint Card
+        const card = document.createElement("div");
+        card.className = `checkpoint-card pointer-events-auto${isBelow ? " card-below" : ""}${isDone ? " is-done" : ""}`;
+        card.style.left = `${node.x}px`;
+        card.style.top = `${cardY}px`;
+        card.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openEditor(idx);
+        });
+
+        // Small DONE badge on top-right corner of completed card
+        if (isDone) {
+          const badge = document.createElement("span");
+          badge.className = "done-badge absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold tracking-wider shadow-md flex items-center gap-0.5";
+          badge.textContent = "⚑ DONE";
+          card.appendChild(badge);
+        }
+
+        // Left side: Game thumbnail image or clean placeholder
+        const thumb = document.createElement("div");
+        if (item.image) {
+          thumb.className = "w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-slate-200";
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = item.title || "Game cover";
+          img.className = "w-full h-full object-cover";
+          img.onerror = () => {
+            thumb.className = "w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-bold text-base";
+            thumb.innerHTML = "+";
+          };
+          thumb.appendChild(img);
+        } else {
+          thumb.className = "w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-bold text-base";
+          thumb.textContent = "+";
+        }
+
+        // Right side: Customizable text area
+        const textWrap = document.createElement("div");
+        textWrap.className = "flex-1 min-w-0";
+
+        const label = document.createElement("div");
+        label.className = "font-semibold leading-snug break-words";
+        label.style.color = item.color || "#0f172a";
+        label.style.fontSize = `${item.fontSize || 12}px`;
+        label.textContent = item.title || "Add game name...";
+        if (!item.title) label.style.opacity = "0.4";
+
+        textWrap.appendChild(label);
+        card.appendChild(thumb);
+        card.appendChild(textWrap);
+        cardsLayer.appendChild(card);
+      });
+    }
+
+    // 6. Scale Scene Height to Fit 100vh Perfectly (Zero Vertical Scroll)
+    function fitHeightToViewport() {
+      const vh = window.innerHeight;
+      const scale = vh / 1000;
+      const inner = document.getElementById("scene-inner");
+      const wrapper = document.getElementById("scene-wrapper");
+      inner.style.transform = `scale(${scale})`;
+      wrapper.style.width = `${4400 * scale}px`;
+      wrapper.style.height = `${vh}px`;
+    }
+
+    // 7. Horizontal Navigation: Mouse Wheel + Drag-to-Pan + Arrows
+    const viewport = document.getElementById("viewport");
+    viewport.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        viewport.scrollLeft += e.deltaY * 1.15;
+      }
+    }, { passive: false });
+
+    let isDown = false, startX = 0, scrollStart = 0;
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".checkpoint-card")) return;
+      isDown = true;
+      viewport.classList.add("is-dragging");
+      startX = e.pageX - viewport.offsetLeft;
+      scrollStart = viewport.scrollLeft;
+    });
+    window.addEventListener("mouseup", () => {
+      isDown = false;
+      viewport.classList.remove("is-dragging");
+    });
+    viewport.addEventListener("mousemove", (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - viewport.offsetLeft;
+      viewport.scrollLeft = scrollStart - (x - startX) * 1.3;
+    });
+
+    document.getElementById("scroll-left-btn").addEventListener("click", () => {
+      viewport.scrollBy({ left: -460, behavior: "smooth" });
+    });
+    document.getElementById("scroll-right-btn").addEventListener("click", () => {
+      viewport.scrollBy({ left: 460, behavior: "smooth" });
+    });
+
+    // 8. Editor Modal Logic
+    const modal = document.getElementById("editor-modal");
+    const inputTitle = document.getElementById("input-title");
+    const inputImgUrl = document.getElementById("input-img-url");
+    const inputImgFile = document.getElementById("input-img-file");
+    const inputColor = document.getElementById("input-color");
+    const inputSize = document.getElementById("input-size");
+    const inputDone = document.getElementById("input-done");
+    const sizeReadout = document.getElementById("size-readout");
+    const previewText = document.getElementById("preview-text");
+    const previewThumb = document.getElementById("preview-thumb");
+
+    function updatePreview() {
+      const title = inputTitle.value.trim();
+      previewText.textContent = title || "Add game name...";
+      previewText.style.color = inputColor.value;
+      previewText.style.fontSize = `${inputSize.value}px`;
+      previewText.style.opacity = title ? "1" : "0.4";
+      sizeReadout.textContent = `${inputSize.value}px`;
+
+      if (tempImageData) {
+        previewThumb.className = "w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-slate-200";
+        previewThumb.innerHTML = `<img src="${tempImageData}" alt="Preview" class="w-full h-full object-cover" />`;
+      } else {
+        previewThumb.className = "w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-bold text-lg";
+        previewThumb.innerHTML = "+";
+      }
+    }
+
+    function openEditor(idx) {
+      activeIdx = idx;
+      const item = state[idx];
+      document.getElementById("modal-badge").textContent = idx + 1;
+      inputTitle.value = item.title;
+      inputImgUrl.value = item.image && !item.image.startsWith("data:") ? item.image : "";
+      tempImageData = item.image || "";
+      inputColor.value = item.color || "#0f172a";
+      inputSize.value = item.fontSize || 12;
+      inputDone.checked = Boolean(item.completed);
+      inputImgFile.value = "";
+      updatePreview();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      inputTitle.focus();
+    }
+
+    function closeEditor() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeIdx = null;
+    }
+
+    inputTitle.addEventListener("input", updatePreview);
+    inputColor.addEventListener("input", updatePreview);
+    inputSize.addEventListener("input", updatePreview);
+    inputImgUrl.addEventListener("input", () => {
+      tempImageData = inputImgUrl.value.trim();
+      updatePreview();
+    });
+    inputImgFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        tempImageData = ev.target.result;
+        inputImgUrl.value = "";
+        updatePreview();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("clear-img-btn").addEventListener("click", () => {
+      tempImageData = "";
+      inputImgUrl.value = "";
+      inputImgFile.value = "";
+      updatePreview();
+    });
+    document.querySelectorAll(".swatch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputColor.value = btn.dataset.swatch;
+        updatePreview();
+      });
+    });
+    document.getElementById("modal-reset-item-btn").addEventListener("click", () => {
+      inputColor.value = "#0f172a";
+      inputSize.value = 12;
+      updatePreview();
+    });
+    document.getElementById("modal-save-btn").addEventListener("click", () => {
+      if (activeIdx === null) return;
+      state[activeIdx] = {
+        ...state[activeIdx],
+        title: inputTitle.value.trim(),
+        image: tempImageData,
+        color: inputColor.value,
+        fontSize: parseInt(inputSize.value, 10),
+        completed: inputDone.checked
+      };
+      saveState();
+      renderCheckpoints();
+      closeEditor();
+      showToast(inputDone.checked ? "Marked as DONE! ⚑" : "Saved!");
+    });
+    document.getElementById("modal-close-btn").addEventListener("click", closeEditor);
+    document.getElementById("modal-cancel-btn").addEventListener("click", closeEditor);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeEditor(); });
+
+    // 9. Reset Confirmation Modal & Toast
+    const confirmModal = document.getElementById("confirm-modal");
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      confirmModal.classList.remove("hidden");
+      confirmModal.classList.add("flex");
+    });
+    document.getElementById("confirm-scroll-btn").addEventListener("click", () => {
+      viewport.scrollTo({ left: 0, behavior: "smooth" });
+      confirmModal.classList.add("hidden");
+      confirmModal.classList.remove("flex");
+    });
+    document.getElementById("confirm-cancel-btn").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+      confirmModal.classList.remove("flex");
+    });
+    document.getElementById("confirm-ok-btn").addEventListener("click", () => {
+      state = createDefaultState();
+      saveState();
+      renderCheckpoints();
+      viewport.scrollTo({ left: 0, behavior: "smooth" });
+      confirmModal.classList.add("hidden");
+      confirmModal.classList.remove("flex");
+      showToast("Reset to default 18 games.");
+    });
+
+    // 10. JSON Export / Import Modal Logic
+    const jsonModal = document.getElementById("json-modal");
+    const jsonTextarea = document.getElementById("json-textarea");
+    const jsonError = document.getElementById("json-error");
+
+    function formatRoadmapJSON() {
+      return JSON.stringify(
+        state.map((item, idx) => ({
+          order: idx + 1,
+          title: item.title || "",
+          textColor: item.color || "#0f172a",
+          fontSize: item.fontSize || 12,
+          completed: Boolean(item.completed),
+          image: item.image || ""
+        })),
+        null,
+        2
+      );
+    }
+
+    function openJsonModal() {
+      jsonError.classList.add("hidden");
+      jsonTextarea.value = formatRoadmapJSON();
+      jsonModal.classList.remove("hidden");
+      jsonModal.classList.add("flex");
+    }
+
+    function closeJsonModal() {
+      jsonModal.classList.add("hidden");
+      jsonModal.classList.remove("flex");
+    }
+
+    function applyParsedJson(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || parsed.length !== 18) {
+          throw new Error("JSON must be an array of 18 game checkpoint objects.");
+        }
+        state = parsed.map((item, idx) => ({
+          id: idx,
+          title: typeof item.title === "string" ? item.title : DEFAULT_GAMES[idx],
+          image: typeof item.image === "string" ? item.image : "",
+          color: typeof item.textColor === "string" ? item.textColor : (typeof item.color === "string" ? item.color : "#0f172a"),
+          fontSize: Number.isFinite(Number(item.fontSize)) ? Math.min(24, Math.max(10, parseInt(item.fontSize, 10))) : 12,
+          completed: Boolean(item.completed)
+        }));
+        saveState();
+        renderCheckpoints();
+        jsonError.classList.add("hidden");
+        closeJsonModal();
+        showToast("JSON loaded successfully!");
+      } catch (err) {
+        jsonError.textContent = "Invalid JSON: " + err.message;
+        jsonError.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("json-btn").addEventListener("click", openJsonModal);
+    document.getElementById("json-close-btn").addEventListener("click", closeJsonModal);
+    document.getElementById("json-cancel-btn").addEventListener("click", closeJsonModal);
+    jsonModal.addEventListener("click", (e) => { if (e.target === jsonModal) closeJsonModal(); });
+
+    document.getElementById("json-copy-btn").addEventListener("click", () => {
+      jsonTextarea.select();
+      jsonTextarea.setSelectionRange(0, jsonTextarea.value.length);
+      try {
+        document.execCommand("copy");
+        showToast("JSON copied to clipboard!");
+      } catch (e) {
+        showToast("Select all and copy manually.");
+      }
+    });
+
+    document.getElementById("json-download-btn").addEventListener("click", () => {
+      const blob = new Blob([jsonTextarea.value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "game-roadmap.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded game-roadmap.json");
+    });
+
+    document.getElementById("json-upload-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        jsonTextarea.value = ev.target.result;
+        applyParsedJson(ev.target.result);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("json-apply-btn").addEventListener("click", () => {
+      applyParsedJson(jsonTextarea.value);
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "pointer-events-none");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0", "pointer-events-none"), 2200);
+    }
+
+    // 11. Real-Time Clock & Automatic Time-Based Sky Theme
+    function applyTimeTheme(hour) {
+      const stop1 = document.getElementById("sky-stop-1");
+      const stop2 = document.getElementById("sky-stop-2");
+      const stop3 = document.getElementById("sky-stop-3");
+      const stars = document.getElementById("stars-layer");
+      const nebula = document.getElementById("nebula-group");
+      const moonShadow = document.getElementById("moon-shadow");
+      const celestialBody = document.getElementById("celestial-body");
+      const phaseEl = document.getElementById("clock-phase");
+      const dotEl = document.getElementById("clock-dot");
+
+      let theme;
+      if (hour >= 5 && hour < 8) {
+        // Dawn
+        theme = {
+          name: "Dawn",
+          s1: "#1e1b4b", s2: "#4c1d95", s3: "#f97316",
+          stars: "0.35", nebula: "0.25", isSun: false, shadowFill: "#3b1d75",
+          dotClass: "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.85)]"
+        };
+      } else if (hour >= 8 && hour < 17) {
+        // Day
+        theme = {
+          name: "Day",
+          s1: "#0284c7", s2: "#38bdf8", s3: "#bae6fd",
+          stars: "0", nebula: "0", isSun: true, shadowFill: "transparent",
+          dotClass: "bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]"
+        };
+      } else if (hour >= 17 && hour < 20) {
+        // Sunset
+        theme = {
+          name: "Sunset",
+          s1: "#312e81", s2: "#be185d", s3: "#fb923c",
+          stars: "0.4", nebula: "0.3", isSun: true, shadowFill: "transparent",
+          dotClass: "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]"
+        };
+      } else {
+        // Night
+        theme = {
+          name: "Night",
+          s1: "#060913", s2: "#0f172a", s3: "#172554",
+          stars: "1", nebula: "1", isSun: false, shadowFill: "#0d1526",
+          dotClass: "bg-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+        };
+      }
+
+      stop1.setAttribute("stop-color", theme.s1);
+      stop2.setAttribute("stop-color", theme.s2);
+      stop3.setAttribute("stop-color", theme.s3);
+      stars.style.opacity = theme.stars;
+      nebula.style.opacity = theme.nebula;
+      phaseEl.textContent = theme.name;
+      dotEl.className = `w-2.5 h-2.5 rounded-full ${theme.dotClass}`;
+
+      if (theme.isSun) {
+        celestialBody.setAttribute("fill", "#fde047");
+        moonShadow.style.opacity = "0";
+      } else {
+        celestialBody.setAttribute("fill", "#fef9c3");
+        moonShadow.setAttribute("fill", theme.shadowFill);
+        moonShadow.style.opacity = "1";
+      }
+    }
+
+    let lastThemeHour = -1;
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("clock-time").textContent = timeStr;
+      const h = now.getHours();
+      if (h !== lastThemeHour) {
+        lastThemeHour = h;
+        applyTimeTheme(h);
+      }
+    }
+
+    // 12. Rain Effect Canvas Toggle
+    const rainCanvas = document.getElementById("rain-canvas");
+    const rainCtx = rainCanvas.getContext("2d");
+    let rainActive = false;
+    let rainRafId = null;
+    let raindrops = [];
+
+    function resizeRainCanvas() {
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+    }
+
+    function initRaindrops() {
+      const count = Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 6500));
+      raindrops = Array.from({ length: count }, () => ({
+        x: Math.random() * rainCanvas.width,
+        y: Math.random() * rainCanvas.height,
+        len: 14 + Math.random() * 18,
+        speed: 9 + Math.random() * 10,
+        opacity: 0.22 + Math.random() * 0.45
+      }));
+    }
+
+    function drawRain() {
+      if (!rainActive) return;
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rainCtx.lineCap = "round";
+
+      for (const drop of raindrops) {
+        rainCtx.beginPath();
+        rainCtx.moveTo(drop.x, drop.y);
+        rainCtx.lineTo(drop.x - 2.5, drop.y + drop.len);
+        rainCtx.strokeStyle = `rgba(186, 230, 253, ${drop.opacity})`;
+        rainCtx.lineWidth = 1.25;
+        rainCtx.stroke();
+
+        drop.x -= 1.2;
+        drop.y += drop.speed;
+        if (drop.y > rainCanvas.height) {
+          drop.y = -drop.len;
+          drop.x = Math.random() * (rainCanvas.width + 100);
+        }
+      }
+      rainRafId = requestAnimationFrame(drawRain);
+    }
+
+    const rainBtn = document.getElementById("rain-btn");
+    const rainLabel = document.getElementById("rain-btn-label");
+    rainBtn.addEventListener("click", () => {
+      rainActive = !rainActive;
+      if (rainActive) {
+        resizeRainCanvas();
+        initRaindrops();
+        rainCanvas.classList.add("active");
+        rainBtn.classList.add("border-sky-400/60", "text-sky-200");
+        rainLabel.textContent = "Rain On";
+        drawRain();
+      } else {
+        rainCanvas.classList.remove("active");
+        rainBtn.classList.remove("border-sky-400/60", "text-sky-200");
+        rainLabel.textContent = "Rain";
+        if (rainRafId) cancelAnimationFrame(rainRafId);
+        setTimeout(() => {
+          if (!rainActive) rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+        }, 450);
+      }
+    });
+
+    // Init
+    window.addEventListener("resize", () => {
+      fitHeightToViewport();
+      if (rainActive) {
+        resizeRainCanvas();
+        initRaindrops();
+      }
+    });
+    window.addEventListener("load", () => {
+      buildStars();
+      buildTrail();
+      renderCheckpoints();
+      fitHeightToViewport();
+      updateClock();
+      setInterval(updateClock, 1000);
+    });
+  </script>
+</body>
+</html>
