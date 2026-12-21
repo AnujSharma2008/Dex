@@ -249,8 +249,16 @@
       width: 4400px;
       height: 100vh;
       min-height: 540px;
+      padding-bottom: 110px;
+      background: linear-gradient(180deg, transparent 0%, transparent 72%, #020617 100%);
       transform: scale(0.9);
       transform-origin: left bottom;
+    }
+
+    #world-sizer {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
     }
 
     /* Rain Canvas */
@@ -419,10 +427,6 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add Game
         </button>
-        <button id="mobile-btn-export" type="button" class="w-full px-3 py-2 rounded-xl bg-white/10 hover:bg-sky-500/25 text-xs font-semibold text-sky-200 text-left flex items-center gap-2 transition-colors">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          Export PNG Card
-        </button>
         <button id="mobile-btn-json" type="button" class="w-full px-3 py-2 rounded-xl bg-white/10 hover:bg-sky-500/25 text-xs font-semibold text-sky-300 text-left flex items-center gap-2 transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
           JSON Data
@@ -437,7 +441,8 @@
 
   <!-- Main Horizontal Scrollable World -->
   <div id="scroll-container">
-    <div id="world-canvas">
+    <div id="world-sizer">
+      <div id="world-canvas">
       <!-- Mountains & Glowing Trail SVG -->
       <svg id="mountain-svg" viewBox="0 0 4400 720" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
         <defs>
@@ -479,90 +484,96 @@
 
       <!-- Interactive Checkpoint Cards Layer -->
       <div id="cards-layer" class="absolute inset-0 w-full h-full"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Compact Bottom-Center Navigation Pill (Left / Right) -->
-  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
-    <button id="btn-left" type="button" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-sky-500/30 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer" aria-label="Scroll Left">
-      <span>←</span> Left
+  <!-- Compact Bottom-Center Navigation Pill -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+    <button id="btn-left" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/50 text-sky-200 flex items-center justify-center transition-all cursor-pointer" aria-label="Scroll Left" title="Scroll Left">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
-    <button id="btn-right" type="button" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-sky-500/30 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer" aria-label="Scroll Right">
-      Right <span>→</span>
+    <button id="btn-right" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/50 text-sky-200 flex items-center justify-center transition-all cursor-pointer" aria-label="Scroll Right" title="Scroll Right">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
   </div>
 
   <!-- Edit Checkpoint Modal -->
   <div id="edit-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-5 text-white">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-bold text-sky-300">Edit Checkpoint <span id="edit-num">#01</span></h2>
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-5 text-white space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="edit-num" class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">#01</span>
+          <h2 class="text-base font-bold text-white">Edit Checkpoint</h2>
+        </div>
         <button id="edit-close" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
 
-      <div class="space-y-3.5">
+      <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Game Title</label>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Game Title</label>
           <input id="edit-title" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Thumbnail Image URL (optional)</label>
-          <input id="edit-image" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400" />
-          <div class="mt-2 flex items-center gap-2">
-            <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium cursor-pointer">
-              Upload Image
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Cover Image URL or Upload</label>
+          <div class="flex gap-2">
+            <input id="edit-image" type="text" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400" />
+            <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer shrink-0">
+              File
               <input id="edit-file" type="file" accept="image/*" class="hidden" />
             </label>
-            <button id="edit-clear-img" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-medium">Clear Image</button>
+            <button id="edit-clear-img" type="button" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/30 text-xs font-semibold text-rose-200 shrink-0">Clear</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Text Color</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Text Color</label>
             <div class="flex items-center gap-2">
-              <input id="edit-color" type="color" value="#e0f2fe" class="w-10 h-9 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
-              <div class="flex gap-1">
-                <button type="button" data-swatch="#e0f2fe" class="w-5 h-5 rounded-full bg-sky-100 border border-white/30"></button>
-                <button type="button" data-swatch="#38bdf8" class="w-5 h-5 rounded-full bg-sky-400 border border-white/30"></button>
-                <button type="button" data-swatch="#34d399" class="w-5 h-5 rounded-full bg-emerald-400 border border-white/30"></button>
-                <button type="button" data-swatch="#fbbf24" class="w-5 h-5 rounded-full bg-amber-400 border border-white/30"></button>
+              <input id="edit-color" type="color" value="#e0f2fe" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-swatch="#e0f2fe" class="w-5 h-5 rounded-md border border-white/20" style="background:#e0f2fe"></button>
+                <button type="button" data-swatch="#fde047" class="w-5 h-5 rounded-md border border-white/20" style="background:#fde047"></button>
+                <button type="button" data-swatch="#6ee7b7" class="w-5 h-5 rounded-md border border-white/20" style="background:#6ee7b7"></button>
+                <button type="button" data-swatch="#f9a8d4" class="w-5 h-5 rounded-md border border-white/20" style="background:#f9a8d4"></button>
               </div>
             </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Font Size: <span id="edit-size-val" class="text-sky-300">12px</span></label>
-            <input id="edit-size" type="range" min="10" max="18" value="12" class="neon-slider mt-3" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Bonfire Color</label>
+            <div class="flex items-center gap-2">
+              <input id="edit-flag-color" type="color" value="#ef4444" />
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-flag-swatch="#ef4444" class="w-5 h-5 rounded-md border border-white/20" style="background:#ef4444"></button>
+                <button type="button" data-flag-swatch="#f97316" class="w-5 h-5 rounded-md border border-white/20" style="background:#f97316"></button>
+                <button type="button" data-flag-swatch="#fbbf24" class="w-5 h-5 rounded-md border border-white/20" style="background:#fbbf24"></button>
+                <button type="button" data-flag-swatch="#38bdf8" class="w-5 h-5 rounded-md border border-white/20" style="background:#38bdf8"></button>
+              </div>
+            </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Checkpoint &amp; Bonfire Color</label>
-          <div class="flex items-center gap-2">
-            <input id="edit-flag-color" type="color" value="#ef4444" class="w-10 h-9 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
-            <div class="flex gap-1.5">
-              <button type="button" data-flag-swatch="#ef4444" class="w-5 h-5 rounded-full bg-red-500 border border-white/30" title="Red"></button>
-              <button type="button" data-flag-swatch="#38bdf8" class="w-5 h-5 rounded-full bg-sky-400 border border-white/30" title="Cyan"></button>
-              <button type="button" data-flag-swatch="#a855f7" class="w-5 h-5 rounded-full bg-purple-500 border border-white/30" title="Purple"></button>
-              <button type="button" data-flag-swatch="#fbbf24" class="w-5 h-5 rounded-full bg-amber-400 border border-white/30" title="Gold"></button>
-              <button type="button" data-flag-swatch="#10b981" class="w-5 h-5 rounded-full bg-emerald-500 border border-white/30" title="Emerald"></button>
-              <button type="button" data-flag-swatch="#ec4899" class="w-5 h-5 rounded-full bg-pink-500 border border-white/30" title="Pink"></button>
-            </div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Title Size</label>
+            <span id="edit-size-val" class="text-xs font-bold text-sky-300">12px</span>
           </div>
+          <input id="edit-size" type="range" min="10" max="18" step="1" value="12" class="neon-slider" />
         </div>
 
-        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 cursor-pointer">
-          <input id="edit-done" type="checkbox" class="w-4 h-4 accent-emerald-400 cursor-pointer" />
-          <span class="text-xs font-semibold text-emerald-200">Mark as Done (Emerald Bonfire &amp; Celebration)</span>
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+          <input id="edit-done" type="checkbox" class="w-4 h-4 rounded accent-emerald-500" />
+          <span class="text-sm font-semibold text-emerald-300">Mark as Completed (DONE)</span>
         </label>
+      </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-          <button id="edit-delete" type="button" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-xs font-semibold text-rose-200">Remove</button>
-          <div class="flex items-center gap-2">
-            <button id="edit-cancel" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200">Cancel</button>
-            <button id="edit-save" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Save Changes</button>
-          </div>
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+        <button id="edit-delete" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-semibold">Delete</button>
+        <div class="flex gap-2">
+          <button id="edit-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Cancel</button>
+          <button id="edit-save" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Save</button>
         </div>
       </div>
     </div>
@@ -639,11 +650,13 @@
       const lastNodeX = count <= TRAIL_NODES.length
         ? TRAIL_NODES[count - 1].x
         : TRAIL_NODES[TRAIL_NODES.length - 1].x + (count - TRAIL_NODES.length) * 240;
-      const width = Math.max(4400, lastNodeX + 680);
+      const width = lastNodeX + 240;
+      const sizer = document.getElementById('world-sizer');
       const world = document.getElementById('world-canvas');
       const mtnSvg = document.getElementById('mountain-svg');
       const pinsSvg = document.getElementById('svg-pins-layer');
       world.style.width = `${width}px`;
+      if (sizer) sizer.style.width = `${Math.round(width * 0.9)}px`;
       mtnSvg.setAttribute('viewBox', `0 0 ${width} 720`);
       pinsSvg.setAttribute('viewBox', `0 0 ${width} 720`);
 
@@ -669,7 +682,7 @@
       const makeLayer = (peaks, fill, showSnow) => {
         let d = `M -20,720 `;
         peaks.forEach((p) => { d += `L ${p.x},${p.y} `; });
-        d += `L ${width + 40},720 Z`;
+        d += `L ${width + 400},720 Z`;
         const path = document.createElementNS(svgNS, 'path');
         path.setAttribute('d', d);
         path.setAttribute('fill', fill);
@@ -677,7 +690,7 @@
 
         if (showSnow) {
           peaks.forEach((p) => {
-            if (p.y < 365 && p.x > 60 && p.x < width - 60) {
+            if (p.y < 365 && p.x > 60 && p.x < width + 200) {
               const snow = document.createElementNS(svgNS, 'path');
               snow.setAttribute(
                 'd',
@@ -694,7 +707,7 @@
         const pts = [{ x: -20, y: 690 }];
         let x = 0;
         let idx = 0;
-        while (x < width + step * 2) {
+        while (x < width + 400) {
           x += step;
           const progress = Math.min(1, x / width);
           const climbLift = Math.pow(progress, 1.15) * 420;
@@ -705,7 +718,7 @@
           pts.push({ x, y: Math.round(y) });
           idx++;
         }
-        pts.push({ x: width + 40, y: 720 });
+        pts.push({ x: width + 400, y: 720 });
         return pts;
       };
 
@@ -916,8 +929,8 @@
         }
         card.style.left = `${node.x - 107}px`;
         card.style.top = above
-          ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 62px)`
-          : `${((stemEndY / 720) * 100).toFixed(2)}%`;
+          ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 98px)`
+          : `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 42px)`;
 
         // Left Thumbnail
         const thumb = document.createElement('div');
@@ -1262,10 +1275,6 @@
     document.getElementById('mobile-btn-add').addEventListener('click', () => {
       mobileSettingsMenu.classList.add('hidden');
       addNewGame();
-    });
-    document.getElementById('mobile-btn-export').addEventListener('click', () => {
-      mobileSettingsMenu.classList.add('hidden');
-      exportSummaryPng();
     });
 
     function applySkyTheme(theme) {
