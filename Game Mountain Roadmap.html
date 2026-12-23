@@ -165,6 +165,58 @@
         radial-gradient(ellipse at 50% -18%, rgba(14, 116, 144, 0.22), transparent 48%),
         linear-gradient(180deg, #031d32 0%, #041529 42%, #010711 100%);
     }
+    body[data-environment="mountain"] #sky-bg.theme-dawn {
+      background: radial-gradient(ellipse at 72% 18%, rgba(253, 186, 116, 0.55), transparent 35%), linear-gradient(180deg, #f0a77d 0%, #8a7894 48%, #24354d 100%);
+    }
+    body[data-environment="mountain"] #sky-bg.theme-day {
+      background: radial-gradient(ellipse at 72% 16%, rgba(254, 240, 138, 0.62), transparent 32%), linear-gradient(180deg, #67b5d2 0%, #a7d6df 48%, #517b83 100%);
+    }
+    body[data-environment="mountain"] #sky-bg.theme-sunset {
+      background: radial-gradient(ellipse at 72% 18%, rgba(251, 146, 60, 0.62), transparent 34%), linear-gradient(180deg, #7c4c7b 0%, #d47b69 48%, #29384f 100%);
+    }
+    body[data-environment="mountain"] #sky-bg.theme-night {
+      background: radial-gradient(ellipse at 72% 18%, rgba(129, 140, 248, 0.2), transparent 38%), linear-gradient(180deg, #101a36 0%, #1e293b 52%, #0b1220 100%);
+    }
+    body[data-environment="mountain"] #sky-bg::before {
+      background: radial-gradient(ellipse at 72% 18%, rgba(255, 255, 255, 0.18), transparent 44%);
+      animation: none;
+      opacity: 0.7;
+    }
+    body[data-environment="space"] #sky-bg.theme-dawn {
+      background: radial-gradient(ellipse at 70% 22%, rgba(244, 114, 182, 0.42), transparent 38%), radial-gradient(ellipse at 24% 58%, rgba(129, 140, 248, 0.2), transparent 42%), linear-gradient(180deg, #201035 0%, #17103b 54%, #080b20 100%);
+    }
+    body[data-environment="space"] #sky-bg.theme-day {
+      background: radial-gradient(ellipse at 70% 22%, rgba(96, 165, 250, 0.36), transparent 38%), radial-gradient(ellipse at 24% 58%, rgba(45, 212, 191, 0.2), transparent 42%), linear-gradient(180deg, #111b3b 0%, #111b46 54%, #081020 100%);
+    }
+    body[data-environment="space"] #sky-bg.theme-sunset {
+      background: radial-gradient(ellipse at 70% 22%, rgba(251, 146, 60, 0.42), transparent 38%), radial-gradient(ellipse at 24% 58%, rgba(236, 72, 153, 0.22), transparent 42%), linear-gradient(180deg, #24102e 0%, #1d1037 54%, #090819 100%);
+    }
+    body[data-environment="space"] #sky-bg.theme-night {
+      background: radial-gradient(ellipse at 70% 22%, rgba(126, 34, 206, 0.34), transparent 38%), radial-gradient(ellipse at 24% 58%, rgba(14, 116, 144, 0.22), transparent 42%), linear-gradient(180deg, #08051d 0%, #100b2e 54%, #030615 100%);
+    }
+    body[data-environment="space"] #sky-bg::before {
+      background: radial-gradient(ellipse at 72% 20%, rgba(217, 70, 239, 0.18), transparent 42%), radial-gradient(ellipse at 22% 56%, rgba(59, 130, 246, 0.14), transparent 48%);
+      animation: causticDrift 28s ease-in-out infinite alternate;
+      opacity: 0.9;
+    }
+    body[data-environment="space"] #sky-bg::after {
+      position: absolute;
+      top: 18%;
+      left: -12%;
+      width: 170px;
+      height: 2px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, #fff, #c4b5fd, transparent);
+      box-shadow: 0 0 12px rgba(196, 181, 253, 0.9);
+      content: '';
+      opacity: 0;
+      animation: shootingStar 11s linear infinite;
+    }
+    @keyframes shootingStar {
+      0%, 72% { opacity: 0; transform: translate3d(0, 0, 0) rotate(22deg); }
+      75% { opacity: 0.95; }
+      86%, 100% { opacity: 0; transform: translate3d(85vw, 34vh, 0) rotate(22deg); }
+    }
 
     /* Twinkling Stars */
     #stars-layer {
@@ -180,6 +232,10 @@
       background: #a5f3fc;
       box-shadow: 0 0 8px rgba(103, 232, 249, 0.8);
       animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    }
+    body[data-environment="mountain"] #stars-layer .star {
+      background: #fff1c2;
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72);
     }
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
@@ -216,6 +272,71 @@
     }
     #celestial-body.theme-night {
       opacity: 0.2;
+    }
+    body[data-environment="mountain"] #celestial-body,
+    body[data-environment="space"] #celestial-body {
+      top: 12vh;
+      right: 14%;
+      width: min(20vw, 220px);
+      height: min(20vw, 220px);
+      border-radius: 50%;
+      clip-path: none;
+      filter: none;
+      opacity: 0.88;
+    }
+    body[data-environment="mountain"] #celestial-body {
+      background: radial-gradient(circle at 35% 32%, #fff7c2 0%, #ffd27a 48%, #f59e0b 75%, rgba(245, 158, 11, 0.05) 100%);
+      box-shadow: 0 0 55px rgba(251, 191, 36, 0.42);
+    }
+    body[data-environment="mountain"] #celestial-body.theme-night {
+      background: radial-gradient(circle at 35% 32%, #f8fafc 0%, #cbd5e1 52%, #94a3b8 74%, rgba(148, 163, 184, 0.05) 100%);
+      box-shadow: 0 0 46px rgba(203, 213, 225, 0.24);
+    }
+    body[data-environment="mountain"] #celestial-body.theme-dawn {
+      background: radial-gradient(circle at 35% 32%, #fff7ed 0%, #fdba74 48%, #ea580c 75%, rgba(234, 88, 12, 0.05) 100%);
+    }
+    body[data-environment="mountain"] #celestial-body.theme-sunset {
+      background: radial-gradient(circle at 35% 32%, #ffedd5 0%, #fb923c 48%, #c2410c 75%, rgba(194, 65, 12, 0.05) 100%);
+      box-shadow: 0 0 60px rgba(249, 115, 22, 0.48);
+    }
+    body[data-environment="space"] #celestial-body {
+      background: radial-gradient(circle at 30% 28%, #f5d0fe 0%, #c084fc 24%, #6d28d9 58%, #1e1b4b 78%, #09051d 100%);
+      box-shadow: inset -22px -12px 35px rgba(3, 7, 18, 0.68), 0 0 58px rgba(168, 85, 247, 0.42);
+    }
+    body[data-environment="space"] #celestial-body.theme-dawn {
+      background: radial-gradient(circle at 30% 28%, #fce7f3 0%, #f472b6 28%, #7c3aed 62%, #1e1b4b 82%, #09051d 100%);
+      box-shadow: inset -22px -12px 35px rgba(3, 7, 18, 0.62), 0 0 62px rgba(244, 114, 182, 0.45);
+    }
+    body[data-environment="space"] #celestial-body.theme-day {
+      background: radial-gradient(circle at 30% 28%, #dbeafe 0%, #60a5fa 28%, #2563eb 62%, #172554 82%, #09051d 100%);
+      box-shadow: inset -22px -12px 35px rgba(3, 7, 18, 0.62), 0 0 62px rgba(96, 165, 250, 0.42);
+    }
+    body[data-environment="space"] #celestial-body.theme-sunset {
+      background: radial-gradient(circle at 30% 28%, #ffedd5 0%, #fb923c 28%, #c026d3 62%, #312e81 82%, #09051d 100%);
+      box-shadow: inset -22px -12px 35px rgba(3, 7, 18, 0.62), 0 0 62px rgba(251, 146, 60, 0.42);
+    }
+    body[data-environment="space"] #celestial-body.theme-night {
+      background: radial-gradient(circle at 30% 28%, #f5d0fe 0%, #c084fc 24%, #6d28d9 58%, #1e1b4b 78%, #09051d 100%);
+      box-shadow: inset -22px -12px 35px rgba(3, 7, 18, 0.68), 0 0 58px rgba(168, 85, 247, 0.42);
+    }
+    body[data-environment="space"] #celestial-body::before {
+      position: absolute;
+      top: -10%;
+      left: -18%;
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #fef3c7, #f59e0b 70%, #78350f);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+      content: '';
+    }
+    body[data-environment="space"] #celestial-body::after {
+      position: absolute;
+      inset: 26% -20%;
+      border: 2px solid rgba(224, 231, 255, 0.5);
+      border-radius: 50%;
+      content: '';
+      transform: rotate(-18deg);
     }
 
     .sea-life-layer {
@@ -298,6 +419,51 @@
       transform: scale(0.9);
       transform-origin: left bottom;
     }
+    #ocean-svg { z-index: 2; }
+    #svg-pins-layer { z-index: 3; }
+    #cards-layer { z-index: 4; }
+    body:not([data-environment="underwater"]) #deep-water-band,
+    body:not([data-environment="underwater"]) #ocean-floor-layers,
+    body:not([data-environment="underwater"]) #sea-life-layer {
+      display: none;
+    }
+    body[data-environment="mountain"] #world-canvas::before,
+    body[data-environment="mountain"] #world-canvas::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+      pointer-events: none;
+      z-index: 1;
+    }
+    body[data-environment="mountain"] #world-canvas::before {
+      background: linear-gradient(155deg, rgba(226, 232, 240, 0.24), transparent 42%), linear-gradient(180deg, #53677d, #26384b 62%, #172b36);
+      clip-path: polygon(0 57%, 8% 46%, 16% 62%, 28% 37%, 40% 64%, 52% 43%, 65% 66%, 78% 34%, 90% 60%, 100% 45%, 100% 100%, 0 100%);
+    }
+    body[data-environment="mountain"] #world-canvas::after {
+      background: linear-gradient(180deg, rgba(30, 64, 55, 0.9), #10251f 78%);
+      clip-path: polygon(0 76%, 14% 67%, 26% 78%, 40% 69%, 54% 80%, 68% 66%, 82% 77%, 100% 68%, 100% 100%, 0 100%);
+    }
+    body[data-environment="mountain"] #clouds-layer .cloud {
+      border: 0;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.28), rgba(226, 232, 240, 0.08) 52%, transparent 78%);
+      box-shadow: none;
+      filter: blur(7px);
+      animation-name: mountainCloudDrift;
+      animation-duration: 50s !important;
+    }
+    body[data-environment="mountain"] #clouds-layer .cloud::before,
+    body[data-environment="mountain"] #clouds-layer .cloud::after {
+      display: none;
+    }
+    @keyframes mountainCloudDrift {
+      from { transform: translate3d(-8vw, 12vh, 0) scale(2.5); }
+      to { transform: translate3d(24vw, -8vh, 0) scale(2.5); }
+    }
+    body[data-environment="space"] #stars-layer .star {
+      background: #e9d5ff;
+      box-shadow: 0 0 9px rgba(216, 180, 254, 0.9);
+    }
+    body[data-environment="space"] #clouds-layer { display: none; }
 
     #world-sizer {
       position: relative;
@@ -384,6 +550,30 @@
       white-space: pre-line;
     }
 
+    .environment-choice {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .environment-choice:hover,
+    .environment-choice.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #f0f9ff;
+    }
+    .environment-check {
+      margin-left: auto;
+      color: #67e8f9;
+    }
+
     /* Time Theme Chips */
     .time-chip {
       padding: 4px 10px;
@@ -410,7 +600,7 @@
     }
   </style>
 </head>
-<body>
+<body data-environment="underwater">
   <!-- Deep water, bioluminescent plankton, bubbles and sea particles -->
   <div id="sky-bg" class="theme-night"></div>
   <div id="stars-layer"></div>
@@ -429,7 +619,7 @@
 
     <!-- Time Theme Popover -->
     <div id="time-popover" class="hidden absolute top-full left-0 mt-2 p-2.5 rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] min-w-[215px]">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Underwater Light</div>
+      <div class="scene-light-heading text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Underwater Light</div>
       <div class="flex flex-wrap gap-1.5">
         <button type="button" data-time-mode="dawn" class="time-chip">Surface</button>
         <button type="button" data-time-mode="day" class="time-chip">Sunlit</button>
@@ -457,7 +647,7 @@
         <span id="mobile-clock-period" class="text-[9px] font-semibold uppercase tracking-widest text-sky-300">IST</span>
       </div>
       <div>
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Underwater Light</div>
+        <div class="scene-light-heading text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Underwater Light</div>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-time-mode="dawn" class="time-chip">Surface</button>
           <button type="button" data-time-mode="day" class="time-chip">Sunlit</button>
@@ -498,8 +688,21 @@
   </div>
 
   <div class="fixed top-4 left-1/2 -translate-x-1/2 z-40 text-center pointer-events-none">
-    <div class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.24em] text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]">Deep Sea Game Timeline</div>
+    <div id="page-title" class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.24em] text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]">Deep Sea Game Timeline</div>
     <div class="hidden sm:block mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-200/70">Main timeline + separate side-game lane · drag to reorder</div>
+    <div id="environment-picker" class="relative mt-2 inline-block text-left">
+      <button id="environment-toggle" type="button" class="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-md transition hover:border-sky-300/60 hover:bg-slate-900" aria-haspopup="menu" aria-expanded="false" aria-label="Choose environment">
+        <span id="environment-icon" aria-hidden="true">🌊</span>
+        <span id="environment-name">Underwater</span>
+        <svg class="h-3 w-3 text-slate-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div id="environment-menu" class="hidden pointer-events-auto absolute left-1/2 top-full z-[60] mt-2 w-44 -translate-x-1/2 rounded-2xl border border-white/15 bg-slate-950/95 p-1.5 text-left shadow-2xl backdrop-blur-xl" role="menu" aria-label="Choose environment">
+        <button type="button" data-environment-choice="underwater" class="environment-choice" role="menuitemradio" aria-checked="true"><span aria-hidden="true">🌊</span><span>Underwater</span><span class="environment-check">✓</span></button>
+        <button type="button" data-environment-choice="mountain" class="environment-choice" role="menuitemradio" aria-checked="false"><span aria-hidden="true">⛰️</span><span>Mountain</span><span class="environment-check"></span></button>
+        <button type="button" data-environment-choice="space" class="environment-choice" role="menuitemradio" aria-checked="false"><span aria-hidden="true">🚀</span><span>Space</span><span class="environment-check"></span></button>
+        <div class="mt-1 border-t border-white/10 px-2 pt-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Scene and lighting save automatically</div>
+      </div>
+    </div>
   </div>
 
   <!-- Main Horizontal Scrollable World -->
@@ -697,6 +900,19 @@
 
   <script>
     const STORAGE_KEY = 'game_mountain_roadmap_v5';
+    const ENVIRONMENT_STORAGE_KEY = 'game_mountain_roadmap_environment';
+    const LIGHT_MODE_STORAGE_KEY = 'game_mountain_roadmap_light_mode';
+    const ENVIRONMENTS = {
+      underwater: { label: 'Underwater', icon: '🌊', title: 'Deep Sea Game Timeline' },
+      mountain: { label: 'Mountain', icon: '⛰️', title: 'Mountain Game Timeline' },
+      space: { label: 'Space', icon: '🚀', title: 'Space Game Timeline' }
+    };
+    const LIGHT_PRESETS = {
+      underwater: { dawn: 'Surface', day: 'Sunlit', sunset: 'Blue Hour', night: 'Abyss' },
+      mountain: { dawn: 'Dawn', day: 'Daylight', sunset: 'Sunset', night: 'Moonlight' },
+      space: { dawn: 'Nebula Dawn', day: 'Starlight', sunset: 'Cosmic Dusk', night: 'Deep Space' }
+    };
+    const LIGHT_MODES = ['ist', 'dawn', 'day', 'sunset', 'night'];
 
     const DEFAULT_GAMES = [
       'Pokémon Scarlet / Violet',
@@ -726,8 +942,9 @@
     const GAME_SPACING = 300;
 
     let games = loadGames();
+    let currentEnvironment = loadEnvironment();
     let activeEditIndex = null;
-    let timeMode = 'ist'; // 'ist' | 'dawn' | 'day' | 'sunset' | 'night'
+    let timeMode = loadTimeMode();
     let weatherMode = 'clear'; // 'clear' | 'rain' | 'snow'
     let soundOn = false;
     let audioCtx = null;
@@ -854,6 +1071,28 @@
       }));
     }
 
+    function loadEnvironment() {
+      try {
+        const savedEnvironment = localStorage.getItem(ENVIRONMENT_STORAGE_KEY);
+        return Object.prototype.hasOwnProperty.call(ENVIRONMENTS, savedEnvironment)
+          ? savedEnvironment
+          : 'underwater';
+      } catch (error) {
+        console.error(error);
+        return 'underwater';
+      }
+    }
+
+    function loadTimeMode() {
+      try {
+        const savedMode = localStorage.getItem(LIGHT_MODE_STORAGE_KEY);
+        return LIGHT_MODES.includes(savedMode) ? savedMode : 'ist';
+      } catch (error) {
+        console.error(error);
+        return 'ist';
+      }
+    }
+
     function saveGames() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
@@ -879,12 +1118,12 @@
 
       const cloudsLayer = document.getElementById('clouds-layer');
       const cloudConfigs = [
-        { w: 34, h: 34, top: '10%', dur: 28, delay: -8, op: 0.55 },
-        { w: 54, h: 54, top: '20%', dur: 36, delay: -28, op: 0.4 },
-        { w: 26, h: 26, top: '32%', dur: 23, delay: -15, op: 0.48 },
-        { w: 42, h: 42, top: '15%', dur: 32, delay: -20, op: 0.32 },
-        { w: 30, h: 30, top: '42%', dur: 26, delay: -11, op: 0.38 },
-        { w: 48, h: 48, top: '26%', dur: 34, delay: -24, op: 0.34 }
+        { w: 34, h: 34, top: '10%', left: '6%', dur: 28, delay: -8, op: 0.55 },
+        { w: 54, h: 54, top: '20%', left: '24%', dur: 36, delay: -28, op: 0.4 },
+        { w: 26, h: 26, top: '32%', left: '43%', dur: 23, delay: -15, op: 0.48 },
+        { w: 42, h: 42, top: '15%', left: '61%', dur: 32, delay: -20, op: 0.32 },
+        { w: 30, h: 30, top: '42%', left: '77%', dur: 26, delay: -11, op: 0.38 },
+        { w: 48, h: 48, top: '26%', left: '91%', dur: 34, delay: -24, op: 0.34 }
       ];
       cloudConfigs.forEach((c) => {
         const el = document.createElement('div');
@@ -892,6 +1131,7 @@
         el.style.width = `${c.w}px`;
         el.style.height = `${c.h}px`;
         el.style.top = c.top;
+        el.style.left = c.left;
         el.style.opacity = c.op;
         el.style.animationDuration = `${c.dur}s`;
         el.style.animationDelay = `${c.delay}s`;
@@ -970,6 +1210,7 @@
         const flagColor = isDone ? '#34d399' : (game.flagColor || lane.color);
         const above = lane.id === 'casual' ? false : index % 2 === 0;
         const stemEndY = above ? node.y - 78 : node.y + 78;
+        const markerScaleY = 720 / Math.max(window.innerHeight, 540);
 
         // Vertical Connecting Stem Line
         const stem = document.createElementNS(svgNS, 'line');
@@ -984,19 +1225,21 @@
         pinsSvg.appendChild(stem);
 
         // Bioluminescent marker on the route
-        const glow = document.createElementNS(svgNS, 'circle');
+        const glow = document.createElementNS(svgNS, 'ellipse');
         glow.setAttribute('cx', node.x);
         glow.setAttribute('cy', node.y);
-        glow.setAttribute('r', isNext ? '25' : '20');
+        glow.setAttribute('rx', isNext ? '25' : '20');
+        glow.setAttribute('ry', String((isNext ? 25 : 20) * markerScaleY));
         glow.setAttribute('fill', flagColor);
         glow.setAttribute('class', 'marker-glow');
         glow.setAttribute('opacity', '0.26');
         pinsSvg.appendChild(glow);
 
-        const marker = document.createElementNS(svgNS, 'circle');
+        const marker = document.createElementNS(svgNS, 'ellipse');
         marker.setAttribute('cx', node.x);
         marker.setAttribute('cy', node.y);
-        marker.setAttribute('r', isNext ? '9' : '7');
+        marker.setAttribute('rx', isNext ? '9' : '7');
+        marker.setAttribute('ry', String((isNext ? 9 : 7) * markerScaleY));
         marker.setAttribute('fill', flagColor);
         marker.setAttribute('stroke', '#cffafe');
         marker.setAttribute('stroke-width', '2');
@@ -1167,6 +1410,7 @@
       }));
     }
     window.addEventListener('resize', resizeRain);
+    window.addEventListener('resize', renderCheckpoints);
     resizeRain();
 
     function burstCelebration(isFinalGame = false) {
@@ -1411,7 +1655,48 @@
       const celestial = document.getElementById('celestial-body');
       skyBg.className = `theme-${theme}`;
       celestial.className = `theme-${theme}`;
-      stars.style.opacity = theme === 'day' ? '0' : theme === 'dawn' || theme === 'sunset' ? '0.45' : '1';
+      stars.style.opacity = currentEnvironment === 'space'
+        ? '1'
+        : theme === 'day' ? '0' : theme === 'dawn' || theme === 'sunset' ? '0.45' : '1';
+    }
+
+    function applyEnvironment(environment, persist = true) {
+      if (!Object.prototype.hasOwnProperty.call(ENVIRONMENTS, environment)) {
+        throw new Error(`Unknown environment: ${environment}`);
+      }
+      currentEnvironment = environment;
+      const config = ENVIRONMENTS[environment];
+      document.body.dataset.environment = environment;
+      document.title = config.title;
+      document.getElementById('page-title').textContent = config.title;
+      document.getElementById('environment-icon').textContent = config.icon;
+      document.getElementById('environment-name').textContent = config.label;
+      document.getElementById('environment-toggle').setAttribute('aria-label', `Choose environment (current: ${config.label})`);
+      document.getElementById('clock-toggle').title = `Click to change ${config.label.toLowerCase()} lighting`;
+      document.querySelectorAll('.scene-light-heading').forEach((heading) => {
+        heading.textContent = environment === 'underwater' ? 'Underwater Light' : 'Scene Lighting';
+      });
+      document.querySelectorAll('.time-chip').forEach((chip) => {
+        const label = chip.dataset.timeMode === 'ist'
+          ? 'Auto'
+          : LIGHT_PRESETS[environment][chip.dataset.timeMode];
+        chip.textContent = label;
+        chip.classList.toggle('active', chip.dataset.timeMode === timeMode);
+      });
+      document.querySelectorAll('[data-environment-choice]').forEach((choice) => {
+        const isActive = choice.dataset.environmentChoice === environment;
+        choice.classList.toggle('active', isActive);
+        choice.setAttribute('aria-checked', String(isActive));
+        choice.querySelector('.environment-check').textContent = isActive ? '✓' : '';
+      });
+      if (persist) {
+        try {
+          localStorage.setItem(ENVIRONMENT_STORAGE_KEY, environment);
+        } catch (error) {
+          console.error(error);
+        }
+      }
+      updateClock();
     }
 
     function updateClock() {
@@ -1436,8 +1721,8 @@
       applySkyTheme(activeTheme);
 
       document.getElementById('clock-time').textContent = istStr;
-      const lightNames = { dawn: 'SURFACE', day: 'SUNLIT', sunset: 'BLUE HOUR', night: 'ABYSS' };
-      const periodText = timeMode === 'ist' ? `IST • ${lightNames[activeTheme]}` : `PREVIEW • ${lightNames[activeTheme]}`;
+      const lightName = LIGHT_PRESETS[currentEnvironment][activeTheme].toUpperCase();
+      const periodText = timeMode === 'ist' ? `IST • ${lightName}` : `PREVIEW • ${lightName}`;
       document.getElementById('clock-period').textContent = periodText;
       const mTime = document.getElementById('mobile-clock-time');
       const mPeriod = document.getElementById('mobile-clock-period');
@@ -1451,6 +1736,22 @@
     clockToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       timePopover.classList.toggle('hidden');
+    });
+
+    const environmentPicker = document.getElementById('environment-picker');
+    const environmentToggle = document.getElementById('environment-toggle');
+    const environmentMenu = document.getElementById('environment-menu');
+    environmentToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = environmentMenu.classList.toggle('hidden') === false;
+      environmentToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+    document.querySelectorAll('[data-environment-choice]').forEach((choice) => {
+      choice.addEventListener('click', () => {
+        applyEnvironment(choice.dataset.environmentChoice);
+        environmentMenu.classList.add('hidden');
+        environmentToggle.setAttribute('aria-expanded', 'false');
+      });
     });
 
     const mobileSettingsBtn = document.getElementById('btn-mobile-settings');
@@ -1467,11 +1768,26 @@
       if (!document.getElementById('mobile-settings-wrap').contains(e.target)) {
         mobileSettingsMenu.classList.add('hidden');
       }
+      if (!environmentPicker.contains(e.target)) {
+        environmentMenu.classList.add('hidden');
+        environmentToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        environmentMenu.classList.add('hidden');
+        environmentToggle.setAttribute('aria-expanded', 'false');
+      }
     });
 
     document.querySelectorAll('.time-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         timeMode = chip.dataset.timeMode;
+        try {
+          localStorage.setItem(LIGHT_MODE_STORAGE_KEY, timeMode);
+        } catch (error) {
+          console.error(error);
+        }
         document.querySelectorAll('.time-chip').forEach((c) => {
           c.classList.toggle('active', c.dataset.timeMode === timeMode);
         });
@@ -1675,7 +1991,7 @@
     window.addEventListener('load', () => {
       initEnvironment();
       renderCheckpoints();
-      updateClock();
+      applyEnvironment(currentEnvironment, false);
       setInterval(updateClock, 1000);
       animateRain();
     });
