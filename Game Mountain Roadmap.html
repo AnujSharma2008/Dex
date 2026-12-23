@@ -341,8 +341,9 @@
       z-index: 30;
     }
     .checkpoint-card.is-casual {
-      background: rgba(11, 12, 38, 0.96);
+      background: linear-gradient(135deg, rgba(35, 22, 68, 0.96), rgba(8, 18, 39, 0.94));
       border-color: rgba(167, 139, 250, 0.58);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(139, 92, 246, 0.2);
     }
     .checkpoint-card.is-done {
       border-color: rgba(52, 211, 153, 0.8);
@@ -381,98 +382,6 @@
       text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
       word-break: break-word;
       white-space: pre-line;
-    }
-    .casual-queue {
-      position: absolute;
-      left: 36px;
-      top: 350px;
-      bottom: 104px;
-      width: 292px;
-      padding: 14px 12px 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid rgba(167, 139, 250, 0.34);
-      border-radius: 20px;
-      background:
-        radial-gradient(ellipse at 18% 0%, rgba(109, 40, 217, 0.2), transparent 58%),
-        linear-gradient(155deg, rgba(4, 12, 34, 0.9), rgba(2, 7, 23, 0.78));
-      box-shadow: inset 0 0 28px rgba(76, 29, 149, 0.12), 0 12px 40px rgba(0, 0, 0, 0.24);
-      pointer-events: auto;
-    }
-    .casual-queue-heading {
-      flex: 0 0 auto;
-      padding-left: 4px;
-    }
-    .casual-queue-title {
-      color: #ddd6fe;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(167, 139, 250, 0.5);
-    }
-    .casual-queue-subtitle {
-      margin-top: 3px;
-      color: rgba(196, 181, 253, 0.62);
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .casual-queue-list {
-      position: relative;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 4px 5px 8px 30px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(167, 139, 250, 0.45) transparent;
-    }
-    .casual-queue-list::before {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 12px;
-      width: 2px;
-      border-radius: 2px;
-      background: linear-gradient(180deg, rgba(196, 181, 253, 0.9), rgba(124, 58, 237, 0.2));
-      content: '';
-    }
-    .casual-queue-card {
-      position: relative;
-      top: auto;
-      left: auto;
-      width: 100%;
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-    .casual-queue-card::before {
-      position: absolute;
-      top: 50%;
-      left: -26px;
-      width: 19px;
-      height: 19px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(221, 214, 254, 0.85);
-      border-radius: 50%;
-      background: #171033;
-      box-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
-      color: #ede9fe;
-      content: attr(data-queue-number);
-      font-size: 8px;
-      font-weight: 800;
-      transform: translateY(-50%);
-      z-index: 2;
-    }
-    .casual-queue-empty {
-      position: relative;
-      padding: 14px 10px;
-      border: 1px dashed rgba(167, 139, 250, 0.28);
-      border-radius: 12px;
-      color: rgba(221, 214, 254, 0.62);
-      font-size: 11px;
-      line-height: 1.5;
     }
 
     /* Time Theme Chips */
@@ -590,7 +499,7 @@
 
   <div class="fixed top-4 left-1/2 -translate-x-1/2 z-40 text-center pointer-events-none">
     <div class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.24em] text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]">Deep Sea Game Timeline</div>
-    <div class="hidden sm:block mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-200/70">Main timeline + casual side-quest queue · drag to reorder</div>
+    <div class="hidden sm:block mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-200/70">Main timeline + separate side-game lane · drag to reorder</div>
   </div>
 
   <!-- Main Horizontal Scrollable World -->
@@ -812,7 +721,7 @@
 
     const LANES = [
       { id: 'main', label: 'MAIN', y: 255, color: '#38bdf8' },
-      { id: 'casual', label: 'CASUAL', y: 500, color: '#a78bfa' }
+      { id: 'casual', label: 'SIDE GAMES', y: 510, color: '#a78bfa' }
     ];
     const GAME_SPACING = 300;
 
@@ -827,25 +736,21 @@
 
     function computeLaneNodes() {
       const laneEntries = {};
-      let longestMainLane = 0;
+      let longestLane = 0;
       LANES.forEach((lane) => {
         const laneGames = games
           .map((game, globalIndex) => ({ game, globalIndex }))
           .filter(({ game }) => (game.lane === 'casual' ? 'casual' : 'main') === lane.id);
-        if (lane.id === 'main') {
-          longestMainLane = laneGames.length;
-          laneEntries[lane.id] = laneGames.map((entry, index) => ({
-            ...entry,
-            index,
-            x: 330 + index * GAME_SPACING,
-            y: lane.y + Math.sin(index * 1.15) * 10
-          }));
-        } else {
-          laneEntries[lane.id] = laneGames.map((entry, index) => ({ ...entry, index }));
-        }
+        longestLane = Math.max(longestLane, laneGames.length);
+        laneEntries[lane.id] = laneGames.map((entry, index) => ({
+          ...entry,
+          index,
+          x: 330 + index * GAME_SPACING,
+          y: lane.y + Math.sin(index * 1.15) * 8
+        }));
       });
 
-      const width = Math.max(1400, 660 + Math.max(0, longestMainLane - 1) * GAME_SPACING);
+      const width = Math.max(1400, 660 + Math.max(0, longestLane - 1) * GAME_SPACING);
       const sizer = document.getElementById('world-sizer');
       const world = document.getElementById('world-canvas');
       const oceanSvg = document.getElementById('ocean-svg');
@@ -998,7 +903,6 @@
       const pathsGroup = document.getElementById('timeline-paths');
       pathsGroup.innerHTML = '';
       LANES.forEach((lane) => {
-        if (lane.id === 'casual') return;
         const nodes = laneNodes[lane.id];
         let d = nodes.length ? `M ${nodes[0].x} ${nodes[0].y}` : `M 280 ${lane.y}`;
         for (let i = 1; i < nodes.length; i++) {
@@ -1015,7 +919,7 @@
         path.setAttribute('stroke-width', '6');
         path.setAttribute('stroke-linecap', 'round');
         path.setAttribute('stroke-dasharray', '3 15');
-        path.setAttribute('marker-end', nodes.length > 1 ? `url(#${lane.id}Arrow)` : '');
+        path.setAttribute('marker-end', nodes.length > 1 && lane.id === 'main' ? 'url(#mainArrow)' : '');
         path.setAttribute('filter', 'url(#trailGlow)');
         path.setAttribute('class', 'current-flow');
         if (nodes.length === 0) path.setAttribute('stroke-opacity', '0.28');
@@ -1032,40 +936,20 @@
       cardsLayer.innerHTML = '';
 
       const svgNS = 'http://www.w3.org/2000/svg';
-      const casualQueue = document.createElement('section');
-      casualQueue.className = 'casual-queue';
-      casualQueue.setAttribute('aria-label', 'Casual game queue');
-      const queueHeading = document.createElement('div');
-      queueHeading.className = 'casual-queue-heading';
-      queueHeading.innerHTML = '<div class="casual-queue-title">Side quests</div><div class="casual-queue-subtitle">Abyss queue · play whenever</div>';
-      const casualQueueList = document.createElement('div');
-      casualQueueList.className = 'casual-queue-list';
-      const casualNodes = laneNodes.casual;
-      if (casualNodes.length === 0) {
-        const emptyQueue = document.createElement('div');
-        emptyQueue.className = 'casual-queue-empty';
-        emptyQueue.textContent = 'Add a game and choose Casual / side game to start this queue.';
-        casualQueueList.appendChild(emptyQueue);
-      }
-      casualQueue.append(queueHeading, casualQueueList);
-      cardsLayer.appendChild(casualQueue);
-
       LANES.forEach((lane) => {
         const nodes = laneNodes[lane.id];
         const nextGameIndex = nodes.findIndex(({ game }) => !game.completed);
-        if (lane.id !== 'casual') {
-          const laneLabel = document.createElementNS(svgNS, 'text');
-          laneLabel.setAttribute('x', '42');
-          laneLabel.setAttribute('y', lane.y + 5);
-          laneLabel.setAttribute('fill', lane.color);
-          laneLabel.setAttribute('font-family', "'Space Grotesk', sans-serif");
-          laneLabel.setAttribute('font-size', '15');
-          laneLabel.setAttribute('font-weight', '700');
-          laneLabel.setAttribute('letter-spacing', '1.5');
-          laneLabel.textContent = lane.label;
-          pinsSvg.appendChild(laneLabel);
-        }
-        if (nodes.length === 0 && lane.id !== 'casual') {
+        const laneLabel = document.createElementNS(svgNS, 'text');
+        laneLabel.setAttribute('x', '42');
+        laneLabel.setAttribute('y', lane.y + 5);
+        laneLabel.setAttribute('fill', lane.color);
+        laneLabel.setAttribute('font-family', "'Space Grotesk', sans-serif");
+        laneLabel.setAttribute('font-size', '15');
+        laneLabel.setAttribute('font-weight', '700');
+        laneLabel.setAttribute('letter-spacing', '1.5');
+        laneLabel.textContent = lane.label;
+        pinsSvg.appendChild(laneLabel);
+        if (nodes.length === 0) {
           const hint = document.createElementNS(svgNS, 'text');
           hint.setAttribute('x', '330');
           hint.setAttribute('y', lane.y - 18);
@@ -1073,7 +957,9 @@
           hint.setAttribute('fill-opacity', '0.58');
           hint.setAttribute('font-family', "'Space Grotesk', sans-serif");
           hint.setAttribute('font-size', '12');
-          hint.textContent = 'Edit a game and choose Casual / side game to add it here';
+          hint.textContent = lane.id === 'casual'
+            ? 'Edit a game and choose Casual / side game to add it here'
+            : 'Your main game timeline starts here';
           pinsSvg.appendChild(hint);
         }
 
@@ -1082,10 +968,9 @@
         const isDone = Boolean(game.completed);
         const isNext = index === nextGameIndex;
         const flagColor = isDone ? '#34d399' : (game.flagColor || lane.color);
-        const above = index % 2 === 0;
-        const stemEndY = lane.id === 'casual' ? 0 : (above ? node.y - 78 : node.y + 78);
+        const above = lane.id === 'casual' ? false : index % 2 === 0;
+        const stemEndY = above ? node.y - 78 : node.y + 78;
 
-        if (lane.id !== 'casual') {
         // Vertical Connecting Stem Line
         const stem = document.createElementNS(svgNS, 'line');
         stem.setAttribute('x1', node.x);
@@ -1146,22 +1031,18 @@
         numText.setAttribute('letter-spacing', '0.8');
         numText.textContent = String(index + 1).padStart(2, '0');
         pinsSvg.appendChild(numText);
-        }
 
         // Interactive game card
         const card = document.createElement('div');
-        card.className = `checkpoint-card${lane.id === 'casual' ? ' is-casual casual-queue-card' : ''}${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}`;
-        if (lane.id === 'casual') card.dataset.queueNumber = String(index + 1).padStart(2, '0');
+        card.className = `checkpoint-card${lane.id === 'casual' ? ' is-casual' : ''}${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}`;
         if (!isDone) {
           card.style.borderColor = `${flagColor}88`;
           card.style.boxShadow = `0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px ${flagColor}44`;
         }
-        if (lane.id !== 'casual') {
-          card.style.left = `${node.x - 125}px`;
-          card.style.top = above
-            ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 108px)`
-            : `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 42px)`;
-        }
+        card.style.left = `${node.x - 125}px`;
+        card.style.top = above
+          ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 108px)`
+          : `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 42px)`;
 
         // Left Thumbnail
         const thumb = document.createElement('div');
@@ -1243,7 +1124,7 @@
           e.stopPropagation();
           openEditModal(globalIndex);
         });
-        (lane.id === 'casual' ? casualQueueList : cardsLayer).appendChild(card);
+        cardsLayer.appendChild(card);
       });
       });
     }
@@ -1613,7 +1494,6 @@
       if (e.key === 'ArrowLeft') scrollEl.scrollBy({ left: -320, behavior: 'smooth' });
     });
     scrollEl.addEventListener('wheel', (e) => {
-      if (e.target.closest('.casual-queue-list')) return;
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
         scrollEl.scrollLeft += e.deltaY * 1.4;
