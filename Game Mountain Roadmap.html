@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Mountain Roadmap</title>
+  <title>Deep Sea Game Timeline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -78,7 +78,7 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
     }
 
-    /* Realistic Multi-Layered Volumetric Clouds */
+    /* Slow-rising bubbles */
     .cloud-layer {
       position: fixed;
       inset: 0;
@@ -89,55 +89,81 @@
     .cloud {
       position: absolute;
       border-radius: 9999px;
-      background:
-        radial-gradient(ellipse at 25% 65%, rgba(255, 255, 255, 0.34) 0%, rgba(226, 232, 240, 0.14) 45%, transparent 72%),
-        radial-gradient(ellipse at 52% 40%, rgba(255, 255, 255, 0.42) 0%, rgba(203, 213, 225, 0.16) 50%, transparent 75%),
-        radial-gradient(ellipse at 78% 68%, rgba(255, 255, 255, 0.28) 0%, rgba(148, 163, 184, 0.10) 48%, transparent 72%);
-      filter: blur(5px);
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      background: radial-gradient(circle at 30% 25%, rgba(224, 242, 254, 0.28), rgba(56, 189, 248, 0.08) 42%, transparent 72%);
+      box-shadow: inset 0 0 12px rgba(186, 230, 253, 0.12), 0 0 12px rgba(56, 189, 248, 0.12);
       animation: drift linear infinite;
     }
     .cloud::before, .cloud::after {
       content: '';
       position: absolute;
       border-radius: 9999px;
-      background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.36) 0%, rgba(203, 213, 225, 0.12) 55%, transparent 76%);
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      background: radial-gradient(circle at 30% 25%, rgba(224, 242, 254, 0.25), transparent 70%);
     }
     .cloud::before {
-      width: 55%;
-      height: 155%;
-      top: -65%;
-      left: 16%;
+      top: -22px;
+      left: 18%;
     }
     .cloud::after {
-      width: 46%;
-      height: 125%;
-      top: -42%;
-      right: 14%;
+      width: 8px;
+      height: 8px;
+      top: 24px;
+      right: -14px;
     }
     @keyframes drift {
-      from { transform: translateX(-420px); }
-      to { transform: translateX(calc(100vw + 420px)); }
+      from { transform: translateY(110vh); }
+      to { transform: translateY(-180px); }
     }
 
-    /* Dynamic Sky Background */
+    /* Layered deep-ocean water */
     #sky-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       transition: background 1.2s ease;
-      background: linear-gradient(180deg, #020617 0%, #0f172a 55%, #1e1b4b 100%);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(56, 189, 248, 0.28), transparent 48%),
+        linear-gradient(180deg, #062b45 0%, #041b35 42%, #020b1a 100%);
+    }
+    #sky-bg::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        repeating-conic-gradient(from 6deg at 52% -8%, transparent 0deg 7deg, rgba(186, 230, 253, 0.055) 8deg 9deg, transparent 10deg 17deg),
+        radial-gradient(ellipse at 50% 0%, rgba(103, 232, 249, 0.22), transparent 58%);
+      mix-blend-mode: screen;
+      opacity: 0.3;
+      animation: causticDrift 18s ease-in-out infinite alternate;
+      transition: opacity 1s ease;
+    }
+    @keyframes causticDrift {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 1%, 0) scale(1.05); }
     }
     #sky-bg.theme-dawn {
-      background: linear-gradient(180deg, #1e1b4b 0%, #4c1d95 38%, #be185d 72%, #fb923c 100%);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(125, 211, 252, 0.5), transparent 48%),
+        linear-gradient(180deg, #0e6582 0%, #07445c 42%, #031528 100%);
     }
     #sky-bg.theme-day {
-      background: linear-gradient(180deg, #0369a1 0%, #0284c7 45%, #38bdf8 82%, #bae6fd 100%);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(207, 250, 254, 0.62), transparent 48%),
+        linear-gradient(180deg, #1689a7 0%, #08708c 34%, #06445f 72%, #031528 100%);
     }
     #sky-bg.theme-sunset {
-      background: linear-gradient(180deg, #1e1b4b 0%, #6d28d9 32%, #db2777 68%, #f59e0b 100%);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(45, 212, 191, 0.42), transparent 48%),
+        linear-gradient(180deg, #075564 0%, #06404f 42%, #031528 100%);
     }
     #sky-bg.theme-night {
-      background: linear-gradient(180deg, #020617 0%, #0b1120 48%, #1e1b4b 100%);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(14, 116, 144, 0.22), transparent 48%),
+        linear-gradient(180deg, #031d32 0%, #041529 42%, #010711 100%);
     }
 
     /* Twinkling Stars */
@@ -151,7 +177,8 @@
     .star {
       position: absolute;
       border-radius: 9999px;
-      background: #ffffff;
+      background: #a5f3fc;
+      box-shadow: 0 0 8px rgba(103, 232, 249, 0.8);
       animation: twinkle var(--dur, 3s) ease-in-out infinite;
     }
     @keyframes twinkle {
@@ -159,70 +186,87 @@
       50% { opacity: 1; transform: scale(1.2); }
     }
 
-    /* Dynamic Sun & Moon Celestial Body */
+    /* Faint shaft of light filtering down from the surface */
     #celestial-body {
       position: fixed;
       z-index: 2;
       pointer-events: none;
-      width: 92px;
-      height: 92px;
-      border-radius: 9999px;
-      transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 42vw;
+      height: 76vh;
+      top: -20vh;
+      right: 8%;
+      border-radius: 0 0 50% 50%;
+      filter: blur(20px);
+      opacity: 0.32;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.3), rgba(56, 189, 248, 0.08) 55%, transparent);
+      clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+      transition: opacity 1.2s ease;
     }
     #celestial-body.theme-dawn {
-      top: 18%;
-      right: 16%;
-      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #fb923c 55%, #ec4899 100%);
-      box-shadow: 0 0 60px rgba(251, 146, 60, 0.8), 0 0 120px rgba(236, 72, 153, 0.5);
-      transform: scale(0.95);
+      opacity: 0.62;
     }
     #celestial-body.theme-day {
-      top: 9%;
-      right: 15%;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fef08a 45%, #fbbf24 100%);
-      box-shadow: 0 0 75px rgba(254, 240, 138, 0.9), 0 0 145px rgba(251, 191, 36, 0.5);
-      transform: scale(1.05);
+      opacity: 0.78;
+      filter: blur(14px);
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.58), rgba(103, 232, 249, 0.2) 55%, transparent);
     }
     #celestial-body.theme-sunset {
-      top: 16%;
-      right: 14%;
-      background: radial-gradient(circle at 35% 35%, #fde047 0%, #f97316 55%, #db2777 100%);
-      box-shadow: 0 0 70px rgba(249, 115, 22, 0.85), 0 0 135px rgba(219, 39, 119, 0.5);
-      transform: scale(1.08);
+      opacity: 0.48;
+      background: linear-gradient(180deg, rgba(94, 234, 212, 0.4), rgba(34, 211, 238, 0.12) 55%, transparent);
     }
     #celestial-body.theme-night {
-      top: 10%;
-      right: 14%;
-      background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #e2e8f0 60%, #94a3b8 100%);
-      box-shadow: 0 0 48px rgba(226, 232, 240, 0.75), 0 0 95px rgba(56, 189, 248, 0.35);
-      transform: scale(0.9);
+      opacity: 0.2;
     }
 
-    /* Bonfire Flame Flicker Animation */
-    @keyframes flameFlicker {
-      0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); }
-      25% { transform: scaleY(1.12) scaleX(0.92) translateY(-1px); }
-      50% { transform: scaleY(0.94) scaleX(1.06) translateY(1px); }
-      75% { transform: scaleY(1.08) scaleX(0.95) translateY(-1px); }
+    .sea-life-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 4;
     }
-    @keyframes emberPulse {
+    .sea-creature {
+      position: absolute;
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 0 16px rgba(103, 232, 249, 0.45));
+      animation: creatureBob 4s ease-in-out infinite;
+      user-select: none;
+    }
+    .sea-creature.shark {
+      font-size: 68px;
+      animation: creatureCruise 30s ease-in-out infinite alternate, creatureBob 4s ease-in-out infinite;
+    }
+    .sea-creature.turtle { font-size: 48px; animation-duration: 6s; }
+    .sea-creature.whale { font-size: 76px; }
+    .sea-creature.jellyfish { font-size: 46px; animation: jellyDrift 12s ease-in-out infinite alternate; }
+    @keyframes creatureBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes creatureCruise {
+      from { translate: -40px 0; }
+      to { translate: 90px 0; }
+    }
+    @keyframes jellyDrift {
+      from { transform: translate3d(0, 12px, 0) rotate(-8deg); }
+      to { transform: translate3d(30px, -24px, 0) rotate(8deg); }
+    }
+
+    @keyframes markerPulse {
       0%, 100% { opacity: 0.35; transform: scale(0.95); }
       50% { opacity: 0.65; transform: scale(1.12); }
     }
-    .flame-outer {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: flameFlicker 1.2s ease-in-out infinite;
-    }
-    .flame-inner {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: flameFlicker 0.85s ease-in-out infinite reverse;
-    }
-    .bonfire-glow {
+    .marker-glow {
       transform-box: fill-box;
       transform-origin: center center;
-      animation: emberPulse 2.2s ease-in-out infinite;
+      animation: markerPulse 2.2s ease-in-out infinite;
+    }
+    .current-flow {
+      animation: currentFlow 3s linear infinite;
+    }
+    @keyframes currentFlow {
+      to { stroke-dashoffset: -72; }
     }
 
     /* Horizontal Scrollable World */
@@ -250,7 +294,7 @@
       height: 100vh;
       min-height: 540px;
       padding-bottom: 110px;
-      background: linear-gradient(180deg, transparent 0%, transparent 72%, #020617 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(2, 11, 26, 0.04) 48%, rgba(2, 11, 26, 0.7) 100%);
       transform: scale(0.9);
       transform-origin: left bottom;
     }
@@ -272,14 +316,14 @@
     }
     #rain-canvas.active { opacity: 1; }
 
-    /* Checkpoint Cards & Neon Auras */
+    /* Timeline game cards */
     .checkpoint-card {
       position: absolute;
-      width: 215px;
-      background: rgba(15, 23, 42, 0.84);
+      width: 250px;
+      background: rgba(3, 27, 47, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(103, 232, 249, 0.28);
       border-radius: 14px;
       padding: 8px;
       display: flex;
@@ -287,35 +331,47 @@
       gap: 9px;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(56, 189, 248, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(14, 165, 233, 0.18);
       z-index: 20;
     }
     .checkpoint-card:hover {
       transform: translateY(-3px) scale(1.03);
-      border-color: rgba(56, 189, 248, 0.85);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(56, 189, 248, 0.45), 0 0 40px rgba(168, 85, 247, 0.25);
+      border-color: rgba(103, 232, 249, 0.9);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.38);
       z-index: 30;
+    }
+    .checkpoint-card.is-casual {
+      background: rgba(11, 12, 38, 0.96);
+      border-color: rgba(167, 139, 250, 0.58);
     }
     .checkpoint-card.is-done {
       border-color: rgba(52, 211, 153, 0.8);
       animation: neonEmerald 2.8s ease-in-out infinite;
     }
-    .checkpoint-card.is-summit:not(.is-done) {
-      border-color: rgba(251, 191, 36, 0.85);
-      animation: neonGold 2.8s ease-in-out infinite;
+    .checkpoint-card.is-next:not(.is-done) {
+      border-color: rgba(45, 212, 191, 0.9);
+      animation: neonNext 2.8s ease-in-out infinite;
+    }
+    .checkpoint-card.is-casual.is-next:not(.is-done) {
+      border-color: rgba(196, 181, 253, 0.9);
+      animation: neonCasualNext 2.8s ease-in-out infinite;
     }
     @keyframes neonEmerald {
       0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 14px rgba(16,185,129,0.35); }
       50% { box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 26px rgba(52,211,153,0.65), 0 0 42px rgba(16,185,129,0.28); }
     }
-    @keyframes neonGold {
-      0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 16px rgba(251,191,36,0.38); }
-      50% { box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 28px rgba(251,191,36,0.7), 0 0 45px rgba(245,158,11,0.32); }
+    @keyframes neonNext {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 16px rgba(45,212,191,0.3); }
+      50% { box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 28px rgba(45,212,191,0.62), 0 0 45px rgba(14,165,233,0.28); }
+    }
+    @keyframes neonCasualNext {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 16px rgba(167,139,250,0.28); }
+      50% { box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 28px rgba(167,139,250,0.58), 0 0 45px rgba(109,40,217,0.24); }
     }
     .checkpoint-card.drag-over {
-      border-color: #fbbf24 !important;
+      border-color: #67e8f9 !important;
       transform: scale(1.06) !important;
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.75) !important;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.75) !important;
     }
 
     .card-title {
@@ -324,6 +380,99 @@
       letter-spacing: 0.01em;
       text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
       word-break: break-word;
+      white-space: pre-line;
+    }
+    .casual-queue {
+      position: absolute;
+      left: 36px;
+      top: 350px;
+      bottom: 104px;
+      width: 292px;
+      padding: 14px 12px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(109, 40, 217, 0.2), transparent 58%),
+        linear-gradient(155deg, rgba(4, 12, 34, 0.9), rgba(2, 7, 23, 0.78));
+      box-shadow: inset 0 0 28px rgba(76, 29, 149, 0.12), 0 12px 40px rgba(0, 0, 0, 0.24);
+      pointer-events: auto;
+    }
+    .casual-queue-heading {
+      flex: 0 0 auto;
+      padding-left: 4px;
+    }
+    .casual-queue-title {
+      color: #ddd6fe;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(167, 139, 250, 0.5);
+    }
+    .casual-queue-subtitle {
+      margin-top: 3px;
+      color: rgba(196, 181, 253, 0.62);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .casual-queue-list {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 5px 8px 30px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(167, 139, 250, 0.45) transparent;
+    }
+    .casual-queue-list::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 12px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(196, 181, 253, 0.9), rgba(124, 58, 237, 0.2));
+      content: '';
+    }
+    .casual-queue-card {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 100%;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .casual-queue-card::before {
+      position: absolute;
+      top: 50%;
+      left: -26px;
+      width: 19px;
+      height: 19px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(221, 214, 254, 0.85);
+      border-radius: 50%;
+      background: #171033;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
+      color: #ede9fe;
+      content: attr(data-queue-number);
+      font-size: 8px;
+      font-weight: 800;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+    .casual-queue-empty {
+      position: relative;
+      padding: 14px 10px;
+      border: 1px dashed rgba(167, 139, 250, 0.28);
+      border-radius: 12px;
+      color: rgba(221, 214, 254, 0.62);
+      font-size: 11px;
+      line-height: 1.5;
     }
 
     /* Time Theme Chips */
@@ -353,7 +502,7 @@
   </style>
 </head>
 <body>
-  <!-- Dynamic Sky, Stars, Sun/Moon, Drifting Clouds & Rain -->
+  <!-- Deep water, bioluminescent plankton, bubbles and sea particles -->
   <div id="sky-bg" class="theme-night"></div>
   <div id="stars-layer"></div>
   <div id="celestial-body" class="theme-night"></div>
@@ -363,7 +512,7 @@
 
   <!-- Fixed Top-Left Real-Time IST Clock (Desktop/Tablet) -->
   <div id="clock-container" class="hidden sm:block fixed top-4 left-4 z-50">
-    <button id="clock-toggle" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-950/65 hover:bg-slate-900/85 backdrop-blur-md border border-white/15 hover:border-sky-400/50 shadow-[0_8px_28px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all cursor-pointer" title="Click to change time theme">
+    <button id="clock-toggle" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-950/65 hover:bg-slate-900/85 backdrop-blur-md border border-white/15 hover:border-sky-400/50 shadow-[0_8px_28px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all cursor-pointer" title="Click to change underwater light">
       <div class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)] animate-pulse"></div>
       <div id="clock-time" class="text-sm font-bold tracking-wider text-white tabular-nums leading-none">--:--:--</div>
       <span id="clock-period" class="text-[10px] font-semibold uppercase tracking-widest text-sky-300 leading-none">IST • Night</span>
@@ -371,13 +520,13 @@
 
     <!-- Time Theme Popover -->
     <div id="time-popover" class="hidden absolute top-full left-0 mt-2 p-2.5 rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] min-w-[215px]">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Time Theme</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Underwater Light</div>
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" data-time-mode="dawn" class="time-chip">Dawn</button>
-        <button type="button" data-time-mode="day" class="time-chip">Day</button>
-        <button type="button" data-time-mode="sunset" class="time-chip">Sunset</button>
-        <button type="button" data-time-mode="night" class="time-chip">Night</button>
-        <button type="button" data-time-mode="ist" class="time-chip active">IST</button>
+        <button type="button" data-time-mode="dawn" class="time-chip">Surface</button>
+        <button type="button" data-time-mode="day" class="time-chip">Sunlit</button>
+        <button type="button" data-time-mode="sunset" class="time-chip">Blue Hour</button>
+        <button type="button" data-time-mode="night" class="time-chip">Abyss</button>
+        <button type="button" data-time-mode="ist" class="time-chip active">Auto</button>
       </div>
     </div>
   </div>
@@ -399,22 +548,22 @@
         <span id="mobile-clock-period" class="text-[9px] font-semibold uppercase tracking-widest text-sky-300">IST</span>
       </div>
       <div>
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Time Theme</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Underwater Light</div>
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-time-mode="dawn" class="time-chip">Dawn</button>
-          <button type="button" data-time-mode="day" class="time-chip">Day</button>
-          <button type="button" data-time-mode="sunset" class="time-chip">Sunset</button>
-          <button type="button" data-time-mode="night" class="time-chip">Night</button>
-          <button type="button" data-time-mode="ist" class="time-chip active">IST</button>
+          <button type="button" data-time-mode="dawn" class="time-chip">Surface</button>
+          <button type="button" data-time-mode="day" class="time-chip">Sunlit</button>
+          <button type="button" data-time-mode="sunset" class="time-chip">Blue Hour</button>
+          <button type="button" data-time-mode="night" class="time-chip">Abyss</button>
+          <button type="button" data-time-mode="ist" class="time-chip active">Auto</button>
         </div>
       </div>
       <div class="grid grid-cols-1 gap-2 pt-2 border-t border-white/10">
         <button id="mobile-btn-rain" type="button" class="w-full px-3 py-2 rounded-xl bg-white/10 hover:bg-sky-500/25 text-xs font-semibold text-white flex items-center justify-between transition-colors">
           <span class="flex items-center gap-2">
             <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
-            Weather
+            Sea Particles
           </span>
-          <span id="mobile-rain-label" class="text-sky-300">Clear</span>
+          <span id="mobile-rain-label" class="text-sky-300">Calm</span>
         </button>
         <button id="mobile-btn-sound" type="button" class="w-full px-3 py-2 rounded-xl bg-white/10 hover:bg-sky-500/25 text-xs font-semibold text-white flex items-center justify-between transition-colors">
           <span class="flex items-center gap-2">
@@ -433,35 +582,45 @@
         </button>
         <button id="mobile-btn-reset" type="button" class="w-full px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-xs font-semibold text-rose-200 text-left flex items-center gap-2 transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          Reset Roadmap
+          Reset Timeline
         </button>
       </div>
     </div>
+  </div>
+
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-40 text-center pointer-events-none">
+    <div class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.24em] text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]">Deep Sea Game Timeline</div>
+    <div class="hidden sm:block mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-200/70">Main timeline + casual side-quest queue · drag to reorder</div>
   </div>
 
   <!-- Main Horizontal Scrollable World -->
   <div id="scroll-container">
     <div id="world-sizer">
       <div id="world-canvas">
-      <!-- Mountains & Glowing Trail SVG -->
-      <svg id="mountain-svg" viewBox="0 0 4400 720" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+      <!-- Layered ocean floor and the glowing game-order current -->
+      <svg id="ocean-svg" viewBox="0 0 4400 720" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
         <defs>
-          <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1e293b" stop-opacity="0.95" />
-            <stop offset="100%" stop-color="#020617" />
+          <linearGradient id="abyssGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#04172b" stop-opacity="0.3" />
+            <stop offset="45%" stop-color="#03152a" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#010611" stop-opacity="0.98" />
           </linearGradient>
-          <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0f766e" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#042f2e" />
+          <linearGradient id="seaBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#075985" stop-opacity="0.48" />
+            <stop offset="100%" stop-color="#04243a" />
           </linearGradient>
-          <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0f172a" />
-            <stop offset="100%" stop-color="#020617" />
+          <linearGradient id="seaMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e7490" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#06334a" />
+          </linearGradient>
+          <linearGradient id="seaFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b3346" />
+            <stop offset="100%" stop-color="#020b16" />
           </linearGradient>
           <linearGradient id="trailGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8" />
-            <stop offset="50%" stop-color="#fbbf24" />
-            <stop offset="100%" stop-color="#34d399" />
+            <stop offset="0%" stop-color="#22d3ee" />
+            <stop offset="50%" stop-color="#2dd4bf" />
+            <stop offset="100%" stop-color="#67e8f9" />
           </linearGradient>
           <filter id="trailGlow" x="-10%" y="-30%" width="120%" height="160%">
             <feGaussianBlur stdDeviation="5" result="blur" />
@@ -470,25 +629,32 @@
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <marker id="mainArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M 0 0 L 12 6 L 0 12 Z" fill="#38bdf8" />
+          </marker>
         </defs>
 
-        <!-- Distant Mountain Ridge (Dynamically generated to full width) -->
-        <g id="mtn-layers"></g>
+        <rect id="deep-water-band" x="0" y="410" width="4400" height="310" fill="url(#abyssGrad)" />
 
-        <!-- Glowing Winding Trail -->
-        <path id="trail-path" d="" fill="none" stroke="url(#trailGrad)" stroke-width="5" stroke-linecap="round" filter="url(#trailGlow)" />
+        <!-- Layered seabed and kelp, generated to match the timeline width -->
+        <g id="ocean-floor-layers"></g>
+
+        <!-- Independent currents connect each lane in play order -->
+        <g id="timeline-paths"></g>
       </svg>
 
-      <!-- Checkpoint Pins, Stems & Bonfires Layer -->
+      <div id="sea-life-layer" class="sea-life-layer"></div>
+
+      <!-- Timeline markers and stems -->
       <svg id="svg-pins-layer" viewBox="0 0 4400 720" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
 
-      <!-- Interactive Checkpoint Cards Layer -->
+      <!-- Interactive game cards -->
       <div id="cards-layer" class="absolute inset-0 w-full h-full"></div>
       </div>
     </div>
   </div>
 
-  <!-- Compact Bottom-Center Navigation Pill -->
+  <!-- Timeline navigation and quick add -->
   <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
     <button id="btn-left" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/50 text-sky-200 flex items-center justify-center transition-all cursor-pointer" aria-label="Scroll Left" title="Scroll Left">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -496,23 +662,41 @@
     <button id="btn-right" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/30 border border-white/10 hover:border-sky-400/50 text-sky-200 flex items-center justify-center transition-all cursor-pointer" aria-label="Scroll Right" title="Scroll Right">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
+    <button id="btn-add-game" type="button" class="h-9 px-4 rounded-full bg-cyan-500/20 hover:bg-cyan-400/35 border border-cyan-300/30 text-cyan-100 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer" title="Add a game to the end of the timeline">
+      <span class="text-base leading-none">+</span><span>Add game</span>
+    </button>
   </div>
 
-  <!-- Edit Checkpoint Modal -->
+  <!-- Edit Game Modal -->
   <div id="edit-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-5 text-white space-y-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-5 text-white space-y-4" style="max-height:calc(100vh - 2rem);overflow-y:auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span id="edit-num" class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">#01</span>
-          <h2 class="text-base font-bold text-white">Edit Checkpoint</h2>
+          <h2 class="text-base font-bold text-white">Edit Game</h2>
         </div>
         <button id="edit-close" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Game Title</label>
-          <input id="edit-title" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400" />
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Game Title <span class="normal-case tracking-normal text-slate-500">· line breaks supported</span></label>
+          <textarea id="edit-title" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400 resize-y"></textarea>
+          <div class="mt-2 flex items-center justify-between gap-3">
+            <label for="edit-title-align" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Title alignment</label>
+            <select id="edit-title-align" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400">
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Timeline Lane</label>
+          <select id="edit-lane" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="main">Main game</option>
+            <option value="casual">Casual / side game</option>
+          </select>
         </div>
 
         <div>
@@ -542,14 +726,14 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Bonfire Color</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Marker Color</label>
             <div class="flex items-center gap-2">
-              <input id="edit-flag-color" type="color" value="#ef4444" />
+              <input id="edit-flag-color" type="color" value="#22d3ee" />
               <div class="flex flex-wrap gap-1">
-                <button type="button" data-flag-swatch="#ef4444" class="w-5 h-5 rounded-md border border-white/20" style="background:#ef4444"></button>
-                <button type="button" data-flag-swatch="#f97316" class="w-5 h-5 rounded-md border border-white/20" style="background:#f97316"></button>
-                <button type="button" data-flag-swatch="#fbbf24" class="w-5 h-5 rounded-md border border-white/20" style="background:#fbbf24"></button>
-                <button type="button" data-flag-swatch="#38bdf8" class="w-5 h-5 rounded-md border border-white/20" style="background:#38bdf8"></button>
+                <button type="button" data-flag-swatch="#22d3ee" class="w-5 h-5 rounded-md border border-white/20" style="background:#22d3ee"></button>
+                <button type="button" data-flag-swatch="#2dd4bf" class="w-5 h-5 rounded-md border border-white/20" style="background:#2dd4bf"></button>
+                <button type="button" data-flag-swatch="#67e8f9" class="w-5 h-5 rounded-md border border-white/20" style="background:#67e8f9"></button>
+                <button type="button" data-flag-swatch="#818cf8" class="w-5 h-5 rounded-md border border-white/20" style="background:#818cf8"></button>
               </div>
             </div>
           </div>
@@ -583,7 +767,7 @@
   <div id="json-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-5 text-white">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-sky-300">Roadmap JSON Data</h2>
+        <h2 class="text-base font-bold text-sky-300">Timeline JSON Data</h2>
         <button id="json-close" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
       <textarea id="json-textarea" rows="12" class="w-full p-3 rounded-xl bg-slate-950 border border-white/15 text-xs font-mono text-sky-100 focus:outline-none focus:border-sky-400 resize-none"></textarea>
@@ -626,15 +810,11 @@
       'Raft'
     ];
 
-    // 18 evenly spaced coordinates along the 4400x720 panoramic trail
-    const TRAIL_NODES = [
-      { x: 180, y: 590 }, { x: 420, y: 540 }, { x: 660, y: 500 },
-      { x: 900, y: 525 }, { x: 1140, y: 455 }, { x: 1380, y: 410 },
-      { x: 1620, y: 440 }, { x: 1860, y: 380 }, { x: 2100, y: 330 },
-      { x: 2340, y: 365 }, { x: 2580, y: 310 }, { x: 2820, y: 275 },
-      { x: 3060, y: 315 }, { x: 3300, y: 260 }, { x: 3540, y: 230 },
-      { x: 3780, y: 250 }, { x: 4020, y: 200 }, { x: 4240, y: 155 }
+    const LANES = [
+      { id: 'main', label: 'MAIN', y: 255, color: '#38bdf8' },
+      { id: 'casual', label: 'CASUAL', y: 500, color: '#a78bfa' }
     ];
+    const GAME_SPACING = 300;
 
     let games = loadGames();
     let activeEditIndex = null;
@@ -643,88 +823,102 @@
     let soundOn = false;
     let audioCtx = null;
     let noiseGain = null;
-    let dragSrcIndex = null;
+    let dragSrcGame = null;
 
-    function computeTrailNodes() {
-      const count = games.length;
-      const lastNodeX = count <= TRAIL_NODES.length
-        ? TRAIL_NODES[count - 1].x
-        : TRAIL_NODES[TRAIL_NODES.length - 1].x + (count - TRAIL_NODES.length) * 240;
-      const width = lastNodeX + 240;
+    function computeLaneNodes() {
+      const laneEntries = {};
+      let longestMainLane = 0;
+      LANES.forEach((lane) => {
+        const laneGames = games
+          .map((game, globalIndex) => ({ game, globalIndex }))
+          .filter(({ game }) => (game.lane === 'casual' ? 'casual' : 'main') === lane.id);
+        if (lane.id === 'main') {
+          longestMainLane = laneGames.length;
+          laneEntries[lane.id] = laneGames.map((entry, index) => ({
+            ...entry,
+            index,
+            x: 330 + index * GAME_SPACING,
+            y: lane.y + Math.sin(index * 1.15) * 10
+          }));
+        } else {
+          laneEntries[lane.id] = laneGames.map((entry, index) => ({ ...entry, index }));
+        }
+      });
+
+      const width = Math.max(1400, 660 + Math.max(0, longestMainLane - 1) * GAME_SPACING);
       const sizer = document.getElementById('world-sizer');
       const world = document.getElementById('world-canvas');
-      const mtnSvg = document.getElementById('mountain-svg');
+      const oceanSvg = document.getElementById('ocean-svg');
       const pinsSvg = document.getElementById('svg-pins-layer');
       world.style.width = `${width}px`;
       if (sizer) sizer.style.width = `${Math.round(width * 0.9)}px`;
-      mtnSvg.setAttribute('viewBox', `0 0 ${width} 720`);
+      oceanSvg.setAttribute('viewBox', `0 0 ${width} 720`);
       pinsSvg.setAttribute('viewBox', `0 0 ${width} 720`);
-
-      renderMountains(width);
-
-      if (count <= TRAIL_NODES.length) {
-        return TRAIL_NODES.slice(0, count);
-      }
-      const nodes = [...TRAIL_NODES];
-      for (let i = TRAIL_NODES.length; i < count; i++) {
-        const last = nodes[nodes.length - 1];
-        nodes.push({ x: last.x + 240, y: Math.max(130, Math.min(540, last.y + (i % 2 === 0 ? -35 : 40))) });
-      }
-      return nodes;
+      renderOceanFloor(width);
+      renderSeaLife(width);
+      return laneEntries;
     }
 
-    function renderMountains(width) {
-      const group = document.getElementById('mtn-layers');
+    function renderOceanFloor(width) {
+      const group = document.getElementById('ocean-floor-layers');
       if (!group) return;
       const svgNS = 'http://www.w3.org/2000/svg';
+      document.getElementById('deep-water-band').setAttribute('width', width);
       group.innerHTML = '';
 
-      const makeLayer = (peaks, fill, showSnow) => {
-        let d = `M -20,720 `;
-        peaks.forEach((p) => { d += `L ${p.x},${p.y} `; });
+      const makeLayer = (baseY, amplitude, period, phase, fill) => {
+        let d = 'M -20,720 ';
+        for (let x = -20; x <= width + 400; x += 100) {
+          const y = baseY + Math.sin(x / period + phase) * amplitude;
+          d += `L ${x},${Math.round(y)} `;
+        }
         d += `L ${width + 400},720 Z`;
         const path = document.createElementNS(svgNS, 'path');
         path.setAttribute('d', d);
         path.setAttribute('fill', fill);
         group.appendChild(path);
-
-        if (showSnow) {
-          peaks.forEach((p) => {
-            if (p.y < 365 && p.x > 60 && p.x < width + 200) {
-              const snow = document.createElementNS(svgNS, 'path');
-              snow.setAttribute(
-                'd',
-                `M ${p.x},${p.y} L ${p.x - 62},${p.y + 56} L ${p.x - 20},${p.y + 42} L ${p.x + 6},${p.y + 62} L ${p.x + 32},${p.y + 40} L ${p.x + 68},${p.y + 58} Z`
-              );
-              snow.setAttribute('fill', 'rgba(226,232,240,0.48)');
-              group.appendChild(snow);
-            }
-          });
-        }
       };
 
-      const genPeaks = (step, minY, maxY, seedOffset) => {
-        const pts = [{ x: -20, y: 690 }];
-        let x = 0;
-        let idx = 0;
-        while (x < width + 400) {
-          x += step;
-          const progress = Math.min(1, x / width);
-          const climbLift = Math.pow(progress, 1.15) * 420;
-          const t = Math.sin(idx * 1.7 + seedOffset) * 0.5 + 0.5;
-          const isValley = idx % 2 === 1;
-          const basePeak = isValley ? (maxY - t * 35) : (minY + t * 45);
-          const y = Math.max(95, Math.min(675, basePeak - climbLift));
-          pts.push({ x, y: Math.round(y) });
-          idx++;
-        }
-        pts.push({ x: width + 400, y: 720 });
-        return pts;
-      };
+      makeLayer(544, 32, 250, 0.2, 'url(#seaBack)');
+      makeLayer(600, 26, 310, 1.4, 'url(#seaMid)');
+      makeLayer(652, 22, 370, 2.7, 'url(#seaFront)');
 
-      makeLayer(genPeaks(420, 520, 620, 0.4), 'url(#mtnBack)', true);
-      makeLayer(genPeaks(480, 560, 650, 1.9), 'url(#mtnMid)', false);
-      makeLayer(genPeaks(540, 610, 690, 3.1), 'url(#mtnFront)', false);
+      for (let x = 90, index = 0; x < width + 240; x += 220, index++) {
+        const kelp = document.createElementNS(svgNS, 'path');
+        const height = 72 + (index % 4) * 18;
+        const bend = index % 2 === 0 ? 1 : -1;
+        kelp.setAttribute('d', `M ${x} 710 C ${x + 16 * bend} 680, ${x - 12 * bend} ${710 - height / 2}, ${x + 8 * bend} ${710 - height}`);
+        kelp.setAttribute('fill', 'none');
+        kelp.setAttribute('stroke', index % 2 === 0 ? 'rgba(45,212,191,0.42)' : 'rgba(34,211,238,0.34)');
+        kelp.setAttribute('stroke-width', '8');
+        kelp.setAttribute('stroke-linecap', 'round');
+        group.appendChild(kelp);
+      }
+    }
+
+    function renderSeaLife(width) {
+      const layer = document.getElementById('sea-life-layer');
+      if (layer.dataset.worldWidth === String(width)) return;
+      layer.dataset.worldWidth = String(width);
+      layer.innerHTML = '';
+      const creatures = [
+        { icon: '🦈', type: 'shark', position: 0.1, top: '18%', delay: '-8s' },
+        { icon: '🐬', type: 'dolphin', position: 0.19, top: '40%', delay: '-3s' },
+        { icon: '🐢', type: 'turtle', position: 0.42, top: '65%', delay: '-5s' },
+        { icon: '🐋', type: 'whale', position: 0.61, top: '53%', delay: '-4s' },
+        { icon: '🐠', type: 'fish', position: 0.79, top: '28%', delay: '-2s' },
+        { icon: '🪼', type: 'jellyfish', position: 0.93, top: '69%', delay: '-6s' }
+      ];
+      creatures.forEach((creature) => {
+        const animal = document.createElement('span');
+        animal.className = `sea-creature ${creature.type}`;
+        animal.textContent = creature.icon;
+        animal.setAttribute('aria-hidden', 'true');
+        animal.style.left = `${Math.round(width * creature.position)}px`;
+        animal.style.top = creature.top;
+        animal.style.animationDelay = creature.delay;
+        layer.appendChild(animal);
+      });
     }
 
     function loadGames() {
@@ -732,7 +926,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((game) => ({
+              ...game,
+              lane: game.lane === 'casual' ? 'casual' : 'main',
+              titleAlign: game.titleAlign === 'center' ? 'center' : 'left'
+            }));
+          }
         }
       } catch (e) {
         console.error(e);
@@ -741,9 +941,11 @@
         title,
         image: '',
         color: '#e0f2fe',
-        flagColor: i === 17 ? '#fbbf24' : '#ef4444',
+        flagColor: '#22d3ee',
         fontSize: 12,
-        completed: false
+        completed: false,
+        lane: 'main',
+        titleAlign: 'left'
       }));
     }
 
@@ -772,12 +974,12 @@
 
       const cloudsLayer = document.getElementById('clouds-layer');
       const cloudConfigs = [
-        { w: 220, h: 48, top: '10%', dur: 46, delay: -8, op: 0.35 },
-        { w: 280, h: 58, top: '20%', dur: 64, delay: -28, op: 0.28 },
-        { w: 170, h: 38, top: '32%', dur: 38, delay: -15, op: 0.32 },
-        { w: 250, h: 52, top: '15%', dur: 74, delay: -45, op: 0.24 },
-        { w: 195, h: 42, top: '42%', dur: 52, delay: -20, op: 0.22 },
-        { w: 210, h: 44, top: '26%', dur: 58, delay: -34, op: 0.26 }
+        { w: 34, h: 34, top: '10%', dur: 28, delay: -8, op: 0.55 },
+        { w: 54, h: 54, top: '20%', dur: 36, delay: -28, op: 0.4 },
+        { w: 26, h: 26, top: '32%', dur: 23, delay: -15, op: 0.48 },
+        { w: 42, h: 42, top: '15%', dur: 32, delay: -20, op: 0.32 },
+        { w: 30, h: 30, top: '42%', dur: 26, delay: -11, op: 0.38 },
+        { w: 48, h: 48, top: '26%', dur: 34, delay: -24, op: 0.34 }
       ];
       cloudConfigs.forEach((c) => {
         const el = document.createElement('div');
@@ -792,45 +994,102 @@
       });
     }
 
-    function renderTrail() {
-      const nodes = computeTrailNodes();
-      const pathEl = document.getElementById('trail-path');
-      if (nodes.length === 0) {
-        pathEl.setAttribute('d', '');
-        return;
-      }
-      let d = `M ${nodes[0].x} ${nodes[0].y}`;
-      for (let i = 1; i < nodes.length; i++) {
-        const prev = nodes[i - 1];
-        const curr = nodes[i];
-        const midX = (prev.x + curr.x) / 2;
-        d += ` C ${midX} ${prev.y}, ${midX} ${curr.y}, ${curr.x} ${curr.y}`;
-      }
-      pathEl.setAttribute('d', d);
+    function renderTimelinePaths(laneNodes) {
+      const pathsGroup = document.getElementById('timeline-paths');
+      pathsGroup.innerHTML = '';
+      LANES.forEach((lane) => {
+        if (lane.id === 'casual') return;
+        const nodes = laneNodes[lane.id];
+        let d = nodes.length ? `M ${nodes[0].x} ${nodes[0].y}` : `M 280 ${lane.y}`;
+        for (let i = 1; i < nodes.length; i++) {
+          const prev = nodes[i - 1];
+          const curr = nodes[i];
+          const midX = (prev.x + curr.x) / 2;
+          d += ` C ${midX} ${prev.y}, ${midX} ${curr.y}, ${curr.x} ${curr.y}`;
+        }
+        if (nodes.length === 0) d += ` C 700 ${lane.y}, 900 ${lane.y}, ${parseInt(document.getElementById('world-canvas').style.width, 10) - 80} ${lane.y}`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', lane.color);
+        path.setAttribute('stroke-width', '6');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-dasharray', '3 15');
+        path.setAttribute('marker-end', nodes.length > 1 ? `url(#${lane.id}Arrow)` : '');
+        path.setAttribute('filter', 'url(#trailGlow)');
+        path.setAttribute('class', 'current-flow');
+        if (nodes.length === 0) path.setAttribute('stroke-opacity', '0.28');
+        pathsGroup.appendChild(path);
+      });
     }
 
     function renderCheckpoints() {
-      const nodes = computeTrailNodes();
-      renderTrail();
+      const laneNodes = computeLaneNodes();
+      renderTimelinePaths(laneNodes);
       const pinsSvg = document.getElementById('svg-pins-layer');
       const cardsLayer = document.getElementById('cards-layer');
       pinsSvg.innerHTML = '';
       cardsLayer.innerHTML = '';
 
       const svgNS = 'http://www.w3.org/2000/svg';
+      const casualQueue = document.createElement('section');
+      casualQueue.className = 'casual-queue';
+      casualQueue.setAttribute('aria-label', 'Casual game queue');
+      const queueHeading = document.createElement('div');
+      queueHeading.className = 'casual-queue-heading';
+      queueHeading.innerHTML = '<div class="casual-queue-title">Side quests</div><div class="casual-queue-subtitle">Abyss queue · play whenever</div>';
+      const casualQueueList = document.createElement('div');
+      casualQueueList.className = 'casual-queue-list';
+      const casualNodes = laneNodes.casual;
+      if (casualNodes.length === 0) {
+        const emptyQueue = document.createElement('div');
+        emptyQueue.className = 'casual-queue-empty';
+        emptyQueue.textContent = 'Add a game and choose Casual / side game to start this queue.';
+        casualQueueList.appendChild(emptyQueue);
+      }
+      casualQueue.append(queueHeading, casualQueueList);
+      cardsLayer.appendChild(casualQueue);
 
-      nodes.forEach((node, idx) => {
-        const game = games[idx];
+      LANES.forEach((lane) => {
+        const nodes = laneNodes[lane.id];
+        const nextGameIndex = nodes.findIndex(({ game }) => !game.completed);
+        if (lane.id !== 'casual') {
+          const laneLabel = document.createElementNS(svgNS, 'text');
+          laneLabel.setAttribute('x', '42');
+          laneLabel.setAttribute('y', lane.y + 5);
+          laneLabel.setAttribute('fill', lane.color);
+          laneLabel.setAttribute('font-family', "'Space Grotesk', sans-serif");
+          laneLabel.setAttribute('font-size', '15');
+          laneLabel.setAttribute('font-weight', '700');
+          laneLabel.setAttribute('letter-spacing', '1.5');
+          laneLabel.textContent = lane.label;
+          pinsSvg.appendChild(laneLabel);
+        }
+        if (nodes.length === 0 && lane.id !== 'casual') {
+          const hint = document.createElementNS(svgNS, 'text');
+          hint.setAttribute('x', '330');
+          hint.setAttribute('y', lane.y - 18);
+          hint.setAttribute('fill', lane.color);
+          hint.setAttribute('fill-opacity', '0.58');
+          hint.setAttribute('font-family', "'Space Grotesk', sans-serif");
+          hint.setAttribute('font-size', '12');
+          hint.textContent = 'Edit a game and choose Casual / side game to add it here';
+          pinsSvg.appendChild(hint);
+        }
+
+        nodes.forEach((node) => {
+        const { game, globalIndex, index } = node;
         const isDone = Boolean(game.completed);
-        const isSummit = idx === nodes.length - 1;
-        const flagColor = isDone ? '#10b981' : (game.flagColor || (isSummit ? '#fbbf24' : '#ef4444'));
-        const above = idx % 2 === 0;
-        const stemEndY = above ? node.y - 82 : node.y + 82;
+        const isNext = index === nextGameIndex;
+        const flagColor = isDone ? '#34d399' : (game.flagColor || lane.color);
+        const above = index % 2 === 0;
+        const stemEndY = lane.id === 'casual' ? 0 : (above ? node.y - 78 : node.y + 78);
 
+        if (lane.id !== 'casual') {
         // Vertical Connecting Stem Line
         const stem = document.createElementNS(svgNS, 'line');
         stem.setAttribute('x1', node.x);
-        stem.setAttribute('y1', above ? node.y - 26 : node.y + 34);
+        stem.setAttribute('y1', above ? node.y - 16 : node.y + 16);
         stem.setAttribute('x2', node.x);
         stem.setAttribute('y2', stemEndY);
         stem.setAttribute('stroke', flagColor);
@@ -839,56 +1098,24 @@
         stem.setAttribute('stroke-dasharray', '4 3');
         pinsSvg.appendChild(stem);
 
-        // Animated Bonfire Checkpoint
+        // Bioluminescent marker on the route
         const glow = document.createElementNS(svgNS, 'circle');
         glow.setAttribute('cx', node.x);
-        glow.setAttribute('cy', node.y - 6);
-        glow.setAttribute('r', isSummit ? '26' : '22');
+        glow.setAttribute('cy', node.y);
+        glow.setAttribute('r', isNext ? '25' : '20');
         glow.setAttribute('fill', flagColor);
-        glow.setAttribute('class', 'bonfire-glow');
-        glow.setAttribute('opacity', '0.32');
+        glow.setAttribute('class', 'marker-glow');
+        glow.setAttribute('opacity', '0.26');
         pinsSvg.appendChild(glow);
 
-        // Crossed Wooden Logs
-        const log1 = document.createElementNS(svgNS, 'line');
-        log1.setAttribute('x1', node.x - 13);
-        log1.setAttribute('y1', node.y + 6);
-        log1.setAttribute('x2', node.x + 13);
-        log1.setAttribute('y2', node.y - 2);
-        log1.setAttribute('stroke', '#78350f');
-        log1.setAttribute('stroke-width', '4.2');
-        log1.setAttribute('stroke-linecap', 'round');
-        pinsSvg.appendChild(log1);
-
-        const log2 = document.createElementNS(svgNS, 'line');
-        log2.setAttribute('x1', node.x - 13);
-        log2.setAttribute('y1', node.y - 2);
-        log2.setAttribute('x2', node.x + 13);
-        log2.setAttribute('y2', node.y + 6);
-        log2.setAttribute('stroke', '#451a03');
-        log2.setAttribute('stroke-width', '4.2');
-        log2.setAttribute('stroke-linecap', 'round');
-        pinsSvg.appendChild(log2);
-
-        // Outer Flickering Flame
-        const outerFlame = document.createElementNS(svgNS, 'path');
-        outerFlame.setAttribute(
-          'd',
-          `M ${node.x} ${node.y - 30} C ${node.x + 11} ${node.y - 16}, ${node.x + 13} ${node.y - 2}, ${node.x} ${node.y + 2} C ${node.x - 13} ${node.y - 2}, ${node.x - 11} ${node.y - 16}, ${node.x} ${node.y - 30} Z`
-        );
-        outerFlame.setAttribute('fill', flagColor);
-        outerFlame.setAttribute('class', 'flame-outer');
-        pinsSvg.appendChild(outerFlame);
-
-        // Inner Bright Flame Core
-        const innerFlame = document.createElementNS(svgNS, 'path');
-        innerFlame.setAttribute(
-          'd',
-          `M ${node.x} ${node.y - 19} C ${node.x + 6} ${node.y - 11}, ${node.x + 7} ${node.y - 2}, ${node.x} ${node.y + 1} C ${node.x - 7} ${node.y - 2}, ${node.x - 6} ${node.y - 11}, ${node.x} ${node.y - 19} Z`
-        );
-        innerFlame.setAttribute('fill', isDone ? '#a7f3d0' : '#fef08a');
-        innerFlame.setAttribute('class', 'flame-inner');
-        pinsSvg.appendChild(innerFlame);
+        const marker = document.createElementNS(svgNS, 'circle');
+        marker.setAttribute('cx', node.x);
+        marker.setAttribute('cy', node.y);
+        marker.setAttribute('r', isNext ? '9' : '7');
+        marker.setAttribute('fill', flagColor);
+        marker.setAttribute('stroke', '#cffafe');
+        marker.setAttribute('stroke-width', '2');
+        pinsSvg.appendChild(marker);
 
         // Clean High-Contrast Pill Badge for Number
         const badgeW = 32;
@@ -917,20 +1144,24 @@
         numText.setAttribute('font-size', '10');
         numText.setAttribute('font-weight', '700');
         numText.setAttribute('letter-spacing', '0.8');
-        numText.textContent = String(idx + 1).padStart(2, '0');
+        numText.textContent = String(index + 1).padStart(2, '0');
         pinsSvg.appendChild(numText);
+        }
 
-        // Interactive Checkpoint Card
+        // Interactive game card
         const card = document.createElement('div');
-        card.className = `checkpoint-card${isDone ? ' is-done' : ''}${isSummit ? ' is-summit' : ''}`;
+        card.className = `checkpoint-card${lane.id === 'casual' ? ' is-casual casual-queue-card' : ''}${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}`;
+        if (lane.id === 'casual') card.dataset.queueNumber = String(index + 1).padStart(2, '0');
         if (!isDone) {
           card.style.borderColor = `${flagColor}88`;
           card.style.boxShadow = `0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px ${flagColor}44`;
         }
-        card.style.left = `${node.x - 107}px`;
-        card.style.top = above
-          ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 98px)`
-          : `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 42px)`;
+        if (lane.id !== 'casual') {
+          card.style.left = `${node.x - 125}px`;
+          card.style.top = above
+            ? `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 108px)`
+            : `calc(${((stemEndY / 720) * 100).toFixed(2)}% - 42px)`;
+        }
 
         // Left Thumbnail
         const thumb = document.createElement('div');
@@ -955,6 +1186,7 @@
         titleEl.className = 'card-title';
         titleEl.style.color = game.color || '#e0f2fe';
         titleEl.style.fontSize = `${game.fontSize || 12}px`;
+        titleEl.style.textAlign = game.titleAlign === 'center' ? 'center' : 'left';
         titleEl.textContent = game.title;
         info.appendChild(titleEl);
 
@@ -962,6 +1194,11 @@
           const badge = document.createElement('span');
           badge.className = 'inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-bold tracking-wider uppercase';
           badge.textContent = 'DONE';
+          info.appendChild(badge);
+        } else if (isNext) {
+          const badge = document.createElement('span');
+          badge.className = 'inline-block mt-1 px-1.5 py-0.5 rounded bg-teal-400/15 border border-teal-300/40 text-teal-200 text-[9px] font-bold tracking-wider uppercase';
+          badge.textContent = 'UP NEXT';
           info.appendChild(badge);
         }
 
@@ -972,13 +1209,14 @@
         });
         card.addEventListener('dragstart', (e) => {
           e.stopPropagation();
-          dragSrcIndex = idx;
+          dragSrcGame = game;
           e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', String(idx));
+          e.dataTransfer.setData('text/plain', String(globalIndex));
           card.style.opacity = '0.5';
         });
         card.addEventListener('dragend', () => {
           card.style.opacity = '1';
+          dragSrcGame = null;
           document.querySelectorAll('.checkpoint-card').forEach((c) => c.classList.remove('drag-over'));
         });
         card.addEventListener('dragover', (e) => {
@@ -988,20 +1226,25 @@
         card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
         card.addEventListener('drop', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           card.classList.remove('drag-over');
-          if (dragSrcIndex === null || dragSrcIndex === idx) return;
-          const temp = games[dragSrcIndex];
-          games[dragSrcIndex] = games[idx];
-          games[idx] = temp;
-          dragSrcIndex = null;
+          if (!dragSrcGame || dragSrcGame === game) return;
+          const sourceIndex = games.indexOf(dragSrcGame);
+          if (sourceIndex < 0) return;
+          const [movedGame] = games.splice(sourceIndex, 1);
+          movedGame.lane = lane.id;
+          const targetIndex = games.indexOf(game);
+          games.splice(targetIndex, 0, movedGame);
+          dragSrcGame = null;
           saveGames();
           renderCheckpoints();
         });
         card.addEventListener('click', (e) => {
           e.stopPropagation();
-          openEditModal(idx);
+          openEditModal(globalIndex);
         });
-        cardsLayer.appendChild(card);
+        (lane.id === 'casual' ? casualQueueList : cardsLayer).appendChild(card);
+      });
       });
     }
 
@@ -1045,16 +1288,16 @@
     window.addEventListener('resize', resizeRain);
     resizeRain();
 
-    function burstCelebration(isSummit = false) {
-      const count = isSummit ? 95 : 42;
+    function burstCelebration(isFinalGame = false) {
+      const count = isFinalGame ? 95 : 42;
       const cx = fxCanvas.width / 2;
       const cy = fxCanvas.height / 2;
-      const palette = isSummit
-        ? ['#fbbf24', '#34d399', '#38bdf8', '#fde047', '#f472b6']
-        : ['#34d399', '#6ee7b7', '#a7f3d0', '#38bdf8'];
+      const palette = isFinalGame
+        ? ['#22d3ee', '#2dd4bf', '#67e8f9', '#a5f3fc', '#38bdf8']
+        : ['#2dd4bf', '#67e8f9', '#a5f3fc', '#38bdf8'];
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * (isSummit ? 7 : 4.5) + 1.5;
+        const speed = Math.random() * (isFinalGame ? 7 : 4.5) + 1.5;
         sparks.push({
           x: cx,
           y: cy,
@@ -1070,22 +1313,21 @@
     function animateRain() {
       rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
       if (weatherMode === 'rain') {
-        rainCtx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
-        rainCtx.lineWidth = 1.2;
-        rainCtx.beginPath();
+        rainCtx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        rainCtx.lineWidth = 1;
         for (const d of drops) {
-          rainCtx.moveTo(d.x, d.y);
-          rainCtx.lineTo(d.x - 2, d.y + d.len);
-          d.y += d.speed;
-          d.x -= 1.2;
-          if (d.y > rainCanvas.height) {
-            d.y = -20;
+          rainCtx.beginPath();
+          rainCtx.arc(d.x, d.y, Math.max(2, d.len / 7), 0, Math.PI * 2);
+          rainCtx.stroke();
+          d.y -= d.speed * 0.45;
+          d.x += Math.sin(d.y / 36) * 0.45;
+          if (d.y < -20) {
+            d.y = rainCanvas.height + 20;
             d.x = Math.random() * rainCanvas.width;
           }
         }
-        rainCtx.stroke();
       } else if (weatherMode === 'snow') {
-        rainCtx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+        rainCtx.fillStyle = 'rgba(165, 243, 252, 0.7)';
         for (const s of snowflakes) {
           rainCtx.beginPath();
           rainCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -1099,7 +1341,7 @@
         }
       }
 
-      // Fireflies & Celebration Sparks
+      // Bioluminescent plankton and celebration sparks
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       for (const f of fireflies) {
         f.x += f.vx;
@@ -1110,7 +1352,7 @@
         if (f.y < 0) f.y = fxCanvas.height;
         if (f.y > fxCanvas.height) f.y = 0;
         const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(f.phase));
-        fxCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+        fxCtx.fillStyle = `rgba(103, 232, 249, ${alpha.toFixed(2)})`;
         fxCtx.beginPath();
         fxCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         fxCtx.fill();
@@ -1141,7 +1383,7 @@
       const order = ['clear', 'rain', 'snow'];
       weatherMode = order[(order.indexOf(weatherMode) + 1) % order.length];
       rainCanvas.classList.toggle('active', weatherMode !== 'clear');
-      const labels = { clear: 'Clear', rain: 'Rain', snow: 'Snow' };
+      const labels = { clear: 'Calm', rain: 'Bubbles', snow: 'Marine snow' };
       const mobileRainLabel = document.getElementById('mobile-rain-label');
       if (mobileRainLabel) mobileRainLabel.textContent = labels[weatherMode];
     }
@@ -1183,18 +1425,22 @@
     }
 
     function addNewGame() {
+      const newIndex = games.length;
       games.push({
         title: `New Game #${games.length + 1}`,
         image: '',
         color: '#e0f2fe',
-        flagColor: '#38bdf8',
+        flagColor: '#22d3ee',
         fontSize: 12,
-        completed: false
+        completed: false,
+        lane: 'main',
+        titleAlign: 'left'
       });
       saveGames();
       renderCheckpoints();
       setTimeout(() => {
         scrollEl.scrollTo({ left: scrollEl.scrollWidth, behavior: 'smooth' });
+        openEditModal(newIndex);
       }, 60);
     }
 
@@ -1204,8 +1450,8 @@
       c.height = 675;
       const ctx = c.getContext('2d');
       const grad = ctx.createLinearGradient(0, 0, 0, c.height);
-      grad.addColorStop(0, '#020617');
-      grad.addColorStop(1, '#1e1b4b');
+      grad.addColorStop(0, '#06304a');
+      grad.addColorStop(1, '#020b1a');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, c.width, c.height);
 
@@ -1214,7 +1460,7 @@
 
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 42px "Space Grotesk", sans-serif';
-      ctx.fillText('Game Mountain Roadmap', 60, 88);
+      ctx.fillText('Deep Sea Game Timeline', 60, 88);
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 22px "Space Grotesk", sans-serif';
@@ -1256,7 +1502,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'game-roadmap-summary.png';
+        a.download = 'deep-sea-game-timeline.png';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1276,6 +1522,7 @@
       mobileSettingsMenu.classList.add('hidden');
       addNewGame();
     });
+    document.getElementById('btn-add-game').addEventListener('click', addNewGame);
 
     function applySkyTheme(theme) {
       const skyBg = document.getElementById('sky-bg');
@@ -1308,7 +1555,8 @@
       applySkyTheme(activeTheme);
 
       document.getElementById('clock-time').textContent = istStr;
-      const periodText = timeMode === 'ist' ? `IST • ${activeTheme.toUpperCase()}` : `PREVIEW • ${activeTheme.toUpperCase()}`;
+      const lightNames = { dawn: 'SURFACE', day: 'SUNLIT', sunset: 'BLUE HOUR', night: 'ABYSS' };
+      const periodText = timeMode === 'ist' ? `IST • ${lightNames[activeTheme]}` : `PREVIEW • ${lightNames[activeTheme]}`;
       document.getElementById('clock-period').textContent = periodText;
       const mTime = document.getElementById('mobile-clock-time');
       const mPeriod = document.getElementById('mobile-clock-period');
@@ -1365,6 +1613,7 @@
       if (e.key === 'ArrowLeft') scrollEl.scrollBy({ left: -320, behavior: 'smooth' });
     });
     scrollEl.addEventListener('wheel', (e) => {
+      if (e.target.closest('.casual-queue-list')) return;
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
         scrollEl.scrollLeft += e.deltaY * 1.4;
@@ -1393,9 +1642,11 @@
         title,
         image: '',
         color: '#e0f2fe',
-        flagColor: i === 17 ? '#fbbf24' : '#ef4444',
+        flagColor: '#22d3ee',
         fontSize: 12,
-        completed: false
+        completed: false,
+        lane: 'main',
+        titleAlign: 'left'
       }));
       saveGames();
       renderCheckpoints();
@@ -1409,6 +1660,8 @@
     const editImage = document.getElementById('edit-image');
     const editColor = document.getElementById('edit-color');
     const editFlagColor = document.getElementById('edit-flag-color');
+    const editTitleAlign = document.getElementById('edit-title-align');
+    const editLane = document.getElementById('edit-lane');
     const editSize = document.getElementById('edit-size');
     const editSizeVal = document.getElementById('edit-size-val');
     const editDone = document.getElementById('edit-done');
@@ -1416,11 +1669,14 @@
     function openEditModal(idx) {
       activeEditIndex = idx;
       const g = games[idx];
-      document.getElementById('edit-num').textContent = `#${String(idx + 1).padStart(2, '0')}`;
+      const laneIndex = games.filter((game) => (game.lane === 'casual' ? 'casual' : 'main') === (g.lane === 'casual' ? 'casual' : 'main')).indexOf(g);
+      document.getElementById('edit-num').textContent = `#${String(laneIndex + 1).padStart(2, '0')}`;
       editTitle.value = g.title;
       editImage.value = g.image || '';
       editColor.value = g.color || '#e0f2fe';
-      editFlagColor.value = g.flagColor || (idx === 17 ? '#fbbf24' : '#ef4444');
+      editFlagColor.value = g.flagColor || '#22d3ee';
+      editTitleAlign.value = g.titleAlign === 'center' ? 'center' : 'left';
+      editLane.value = g.lane === 'casual' ? 'casual' : 'main';
       editSize.value = g.fontSize || 12;
       editSizeVal.textContent = `${editSize.value}px`;
       editDone.checked = Boolean(g.completed);
@@ -1462,19 +1718,21 @@
       if (activeEditIndex === null) return;
       const wasDone = Boolean(games[activeEditIndex].completed);
       const isNowDone = editDone.checked;
-      const isSummit = activeEditIndex === games.length - 1;
+      const isFinalGame = activeEditIndex === games.length - 1;
       games[activeEditIndex] = {
         title: editTitle.value.trim() || `Game #${activeEditIndex + 1}`,
         image: editImage.value.trim(),
         color: editColor.value,
         flagColor: editFlagColor.value,
         fontSize: Number(editSize.value),
-        completed: isNowDone
+        completed: isNowDone,
+        lane: editLane.value,
+        titleAlign: editTitleAlign.value
       };
       saveGames();
       renderCheckpoints();
       closeEditModal();
-      if (!wasDone && isNowDone) burstCelebration(isSummit);
+      if (!wasDone && isNowDone) burstCelebration(isFinalGame);
     });
 
     // JSON Manager Modal Logic
@@ -1504,7 +1762,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'game-roadmap.json';
+      a.download = 'game-timeline.json';
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1536,7 +1794,6 @@
     // Boot
     window.addEventListener('load', () => {
       initEnvironment();
-      renderTrail();
       renderCheckpoints();
       updateClock();
       setInterval(updateClock, 1000);
